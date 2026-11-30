@@ -25,6 +25,7 @@ import { PedagogicalDocsHub } from "./components/PedagogicalDocsHub";
 import { DailyDiaryLog } from "./components/DailyDiaryLog";
 import { MindMapsHub } from "./components/MindMapsHub";
 import { EduRaedaGeneratorPage } from "./components/EduRaedaGeneratorPage";
+import { ClassroomInteractiveScreen } from "./components/ClassroomInteractiveScreen";
 import { TarlFrenchMindMap } from "./components/TarlFrenchMindMap";
 import { NumberLineTool } from "./components/NumberLineTool";
 import { AttendanceRegisterHub } from "./components/AttendanceRegisterHub";
@@ -113,6 +114,7 @@ export default function App() {
           "remarks",
           "mindmaps",
           "eduraeda_generator",
+          "classroom_screen",
           "tarl_french_mindmap",
           "print_preview",
           "contact",
@@ -496,6 +498,13 @@ export default function App() {
 
           {activeTab === "eduraeda_generator" && (
             <EduRaedaGeneratorPage onNavigateToTab={setActiveTab} />
+          )}
+
+          {activeTab === "classroom_screen" && (
+            <ClassroomInteractiveScreen
+              teacherProfile={profile}
+              onNavigateToTab={setActiveTab}
+            />
           )}
 
           {activeTab === "tarl_french_mindmap" && (

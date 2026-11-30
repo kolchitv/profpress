@@ -51,6 +51,7 @@ import {
   Files,
   Ruler,
   MapPin,
+  Monitor,
 } from "lucide-react";
 import { TabKey, TeacherProfile } from "../types";
 import { SmartToolsModal } from "./SmartToolsModal";
@@ -461,6 +462,20 @@ export const HomePage: React.FC<HomePageProps> = ({
   // Documents & Generators List (Core platform offerings)
   const teacherDocuments = [
     {
+      id: "classroom_screen_doc",
+      tab: "classroom_screen" as TabKey,
+      title: "شاشة العرض التفاعلية الحماسية للدروس (عرض + قرعة + نقط + تتويج)",
+      category: "أدوات الأستاذ التفاعلية",
+      cycle: ["primary", "middle", "high"],
+      badge: "جديد • شاشة تفاعلية",
+      badgeColor: "bg-amber-100 text-amber-950 border-amber-300 font-bold",
+      description:
+        "شاشة عرض صفية تفاعلية لعرض دروس PowerPoint وGoogle Slides وملفات PDF بجانب لوحة متسابقين بالنقط، قرعة عشوائية بالصوت، مؤقت للحصة، ومؤثرات تصفيق ومنصة تتويج أحسن تلميذ.",
+      icon: Monitor,
+      iconColor: "text-slate-900",
+      iconBg: "bg-amber-100",
+    },
+    {
       id: "eduraeda_generator_doc",
       tab: "eduraeda_generator" as TabKey,
       title: "مولد الجذاذات والخطاطات الذكي (EduRaeda — يفتح داخل بروف بريس)",
@@ -716,6 +731,17 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   // Smart Tools (Matching Screenshot 2 + Profpress.net)
   const smartTools: SmartToolItem[] = [
+    {
+      id: "classroom_screen",
+      title: "الشاشة التفاعلية للدروس",
+      icon: Monitor,
+      iconColor: "text-amber-600",
+      iconBg: "bg-amber-50",
+      shortDesc: "شاشة عرض صفية حماسية للدروس مع لوحة المتسابقين، القرعة العشوائية، المؤقت وتتويج المتفوق",
+      actionType: "tab",
+      targetTab: "classroom_screen",
+      externalUrl: "",
+    },
     {
       id: "attendance_register",
       title: "سجل الحضور (4 أيام)",
@@ -1426,7 +1452,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   key={tool.id}
                   type="button"
-                  onClick={() => setActiveSmartTool(tool.id)}
+                  onClick={() => {
+                    if (tool.actionType === "tab" && tool.targetTab) {
+                      onNavigateToTab(tool.targetTab);
+                    } else {
+                      setActiveSmartTool(tool.id);
+                    }
+                  }}
                   className="bg-[#f8fafc] hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-400 rounded-2xl py-4 px-2 text-center flex flex-col items-center justify-center gap-2.5 transition shadow-2xs hover:shadow-xs group cursor-pointer"
                   title={`تشغيل ${tool.title} داخلياً`}
                 >

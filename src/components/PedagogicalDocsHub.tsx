@@ -23,6 +23,7 @@ import {
   Calculator,
   Ruler,
   Layers,
+  Monitor,
 } from "lucide-react";
 import { TabKey, TeacherProfile } from "../types";
 
@@ -38,6 +39,21 @@ export const PedagogicalDocsHub: React.FC<PedagogicalDocsHubProps> = ({
   onOpenPrintPreview,
 }) => {
   const pedagogicalDocuments = [
+    {
+      key: "classroom_screen" as TabKey,
+      title: "شاشة العرض التفاعلية الحماسية للدروس (أدوات الأستاذ)",
+      badge: "شاشة تفاعلية • جديد",
+      badgeColor: "bg-amber-100 text-amber-950 border-amber-300 font-black",
+      icon: Monitor,
+      iconBg: "bg-slate-900 text-amber-300",
+      description:
+        "شاشة عرض صفية حماسية تفتح بملء الشاشة لعرض دروس PowerPoint وGoogle Slides ومكتبة بروف بريس بجانب لوحة متسابقين حية، قرعة عشوائية بالصوت، مؤقت للأنشطة، ومنصة تتويج لأحسن تلميذ في الحصة.",
+      features: [
+        "إدارة الأقسام ولصق لوائح التلاميذ من مسار مع حفظ تلقائي ونسخ احتياطي JSON",
+        "قرعة عشوائية حماسية، تتويج نجم الحصة، ومؤثرات صوتية مدمجة (تصفيق، فوز، جرس)",
+        "ربط مباشر بمكتبة 432 حصة PPTX الجاهزة وروابط Google Slides وملفات PDF والسبورة التفاعلية",
+      ],
+    },
     {
       key: "eduraeda_generator" as TabKey,
       title: "مولد الجذاذات والخطاطات الذكي (EduRaeda — مدمج داخل بروف بريس)",

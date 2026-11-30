@@ -34,6 +34,7 @@ import {
   Ruler,
   Layers,
   MapPin,
+  Monitor,
 } from "lucide-react";
 import { TabKey, AdminSession } from "../types";
 
@@ -79,6 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Pedagogical documents list consolidated under "وثائق تربوية"
   const pedagogicalDocs = [
+    { key: "classroom_screen" as TabKey, label: "الشاشة التفاعلية الحماسية للدروس", icon: Monitor, badge: "أداة عرض" },
     { key: "eduraeda_generator" as TabKey, label: "مولد الجذاذات والخطاطات (EduRaeda)", icon: Sparkles, badge: "مولد ذكي" },
     { key: "intensive_support" as TabKey, label: "حصص الدعم المكثف (جميع المستويات)", icon: Layers, badge: "جديد 1-6" },
     { key: "attendance_register" as TabKey, label: "سجل الحضور والغياب (4 أيام)", icon: UserCheck, badge: "تفاعلي" },
@@ -312,7 +314,7 @@ export const Header: React.FC<HeaderProps> = ({
                       isPedagogicalDocActive ? "bg-amber-400 text-slate-950" : "bg-emerald-100 text-emerald-800"
                     }`}
                   >
-                    18 وثيقة
+                    19 وثيقة
                   </span>
                 )}
               </button>
