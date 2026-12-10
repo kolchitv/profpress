@@ -1,40 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { lazy, Suspense, useState, useEffect } from "react";
 import { Header } from "./components/Header";
-import { CumulativePortfolio } from "./components/CumulativePortfolio";
-import { TimetableEditor } from "./components/TimetableEditor";
-import { TeacherCard } from "./components/TeacherCard";
-import { ClassCharter } from "./components/ClassCharter";
-import { CoverGenerator } from "./components/CoverGenerator";
-import { EvaluationGrid } from "./components/EvaluationGrid";
-import { PositioningGridsEditor } from "./components/PositioningGridsEditor";
-import { Level1TrackingGrid } from "./components/Level1TrackingGrid";
-import { MathTrackingGridsHub } from "./components/MathTrackingGridsHub";
-import { HolidaysCalendar } from "./components/HolidaysCalendar";
-import { CertificatesGenerator } from "./components/CertificatesGenerator";
-import { AiPedagogyAssistant } from "./components/AiPedagogyAssistant";
-import { PrintPreviewModal } from "./components/PrintPreviewModal";
-import { WorkshopReport } from "./components/WorkshopReport";
 import { HomePage } from "./components/HomePage";
-import { AnnouncementsPage } from "./components/AnnouncementsPage";
-import { TeachingCompetitionPage } from "./components/TeachingCompetitionPage";
-import { InspectionCompetitionPage } from "./components/InspectionCompetitionPage";
-import { OrientationPlanningPage } from "./components/OrientationPlanningPage";
-import { ExplicitTeachingPage } from "./components/ExplicitTeachingPage";
-import { MovementsSchoolsPage } from "./components/MovementsSchoolsPage";
-import { PedagogicalDocsHub } from "./components/PedagogicalDocsHub";
-import { DailyDiaryLog } from "./components/DailyDiaryLog";
-import { MindMapsHub } from "./components/MindMapsHub";
-import { EduRaedaGeneratorPage } from "./components/EduRaedaGeneratorPage";
-import { ClassroomInteractiveScreen } from "./components/ClassroomInteractiveScreen";
-import { TarlFrenchMindMap } from "./components/TarlFrenchMindMap";
-import { NumberLineTool } from "./components/NumberLineTool";
-import { AttendanceRegisterHub } from "./components/AttendanceRegisterHub";
-import { IntensiveSupportHub } from "./components/IntensiveSupportHub";
-import { ContactPage } from "./components/ContactPage";
-import { EducationalBranchPage } from "./components/EducationalBranchPage";
-import { OrientationPage } from "./components/OrientationPage";
-import { ProfessionalExamsPage } from "./components/ProfessionalExamsPage";
-import { PrimaireHubPage } from "./components/PrimaireHubPage";
 import { ContactModal, PROFPRESS_CONTACT_INFO } from "./components/ContactModal";
 import {
   AboutModal,
@@ -77,6 +43,106 @@ import {
   ShieldCheck,
   Send,
 } from "lucide-react";
+
+const CumulativePortfolio = lazy(() =>
+  import("./components/CumulativePortfolio").then((module) => ({ default: module.CumulativePortfolio })),
+);
+const TimetableEditor = lazy(() =>
+  import("./components/TimetableEditor").then((module) => ({ default: module.TimetableEditor })),
+);
+const TeacherCard = lazy(() =>
+  import("./components/TeacherCard").then((module) => ({ default: module.TeacherCard })),
+);
+const ClassCharter = lazy(() =>
+  import("./components/ClassCharter").then((module) => ({ default: module.ClassCharter })),
+);
+const CoverGenerator = lazy(() =>
+  import("./components/CoverGenerator").then((module) => ({ default: module.CoverGenerator })),
+);
+const EvaluationGrid = lazy(() =>
+  import("./components/EvaluationGrid").then((module) => ({ default: module.EvaluationGrid })),
+);
+const PositioningGridsEditor = lazy(() =>
+  import("./components/PositioningGridsEditor").then((module) => ({ default: module.PositioningGridsEditor })),
+);
+const Level1TrackingGrid = lazy(() =>
+  import("./components/Level1TrackingGrid").then((module) => ({ default: module.Level1TrackingGrid })),
+);
+const MathTrackingGridsHub = lazy(() =>
+  import("./components/MathTrackingGridsHub").then((module) => ({ default: module.MathTrackingGridsHub })),
+);
+const HolidaysCalendar = lazy(() =>
+  import("./components/HolidaysCalendar").then((module) => ({ default: module.HolidaysCalendar })),
+);
+const CertificatesGenerator = lazy(() =>
+  import("./components/CertificatesGenerator").then((module) => ({ default: module.CertificatesGenerator })),
+);
+const AiPedagogyAssistant = lazy(() =>
+  import("./components/AiPedagogyAssistant").then((module) => ({ default: module.AiPedagogyAssistant })),
+);
+const PrintPreviewModal = lazy(() =>
+  import("./components/PrintPreviewModal").then((module) => ({ default: module.PrintPreviewModal })),
+);
+const WorkshopReport = lazy(() =>
+  import("./components/WorkshopReport").then((module) => ({ default: module.WorkshopReport })),
+);
+const AnnouncementsPage = lazy(() =>
+  import("./components/AnnouncementsPage").then((module) => ({ default: module.AnnouncementsPage })),
+);
+const TeachingCompetitionPage = lazy(() =>
+  import("./components/TeachingCompetitionPage").then((module) => ({ default: module.TeachingCompetitionPage })),
+);
+const InspectionCompetitionPage = lazy(() =>
+  import("./components/InspectionCompetitionPage").then((module) => ({ default: module.InspectionCompetitionPage })),
+);
+const OrientationPlanningPage = lazy(() =>
+  import("./components/OrientationPlanningPage").then((module) => ({ default: module.OrientationPlanningPage })),
+);
+const ExplicitTeachingPage = lazy(() =>
+  import("./components/ExplicitTeachingPage").then((module) => ({ default: module.ExplicitTeachingPage })),
+);
+const MovementsSchoolsPage = lazy(() =>
+  import("./components/MovementsSchoolsPage").then((module) => ({ default: module.MovementsSchoolsPage })),
+);
+const PedagogicalDocsHub = lazy(() =>
+  import("./components/PedagogicalDocsHub").then((module) => ({ default: module.PedagogicalDocsHub })),
+);
+const DailyDiaryLog = lazy(() =>
+  import("./components/DailyDiaryLog").then((module) => ({ default: module.DailyDiaryLog })),
+);
+const MindMapsHub = lazy(() =>
+  import("./components/MindMapsHub").then((module) => ({ default: module.MindMapsHub })),
+);
+const EduRaedaGeneratorPage = lazy(() =>
+  import("./components/EduRaedaGeneratorPage").then((module) => ({ default: module.EduRaedaGeneratorPage })),
+);
+const ClassroomInteractiveScreen = lazy(() =>
+  import("./components/ClassroomInteractiveScreen").then((module) => ({ default: module.ClassroomInteractiveScreen })),
+);
+const NumberLineTool = lazy(() =>
+  import("./components/NumberLineTool").then((module) => ({ default: module.NumberLineTool })),
+);
+const AttendanceRegisterHub = lazy(() =>
+  import("./components/AttendanceRegisterHub").then((module) => ({ default: module.AttendanceRegisterHub })),
+);
+const IntensiveSupportHub = lazy(() =>
+  import("./components/IntensiveSupportHub").then((module) => ({ default: module.IntensiveSupportHub })),
+);
+const ContactPage = lazy(() =>
+  import("./components/ContactPage").then((module) => ({ default: module.ContactPage })),
+);
+const EducationalBranchPage = lazy(() =>
+  import("./components/EducationalBranchPage").then((module) => ({ default: module.EducationalBranchPage })),
+);
+const OrientationPage = lazy(() =>
+  import("./components/OrientationPage").then((module) => ({ default: module.OrientationPage })),
+);
+const ProfessionalExamsPage = lazy(() =>
+  import("./components/ProfessionalExamsPage").then((module) => ({ default: module.ProfessionalExamsPage })),
+);
+const PrimaireHubPage = lazy(() =>
+  import("./components/PrimaireHubPage").then((module) => ({ default: module.PrimaireHubPage })),
+);
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
@@ -144,6 +210,12 @@ export default function App() {
     return "home";
   });
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
+  const [hasOpenedPrintPreview, setHasOpenedPrintPreview] = useState(false);
+
+  const openPrintPreview = () => {
+    setHasOpenedPrintPreview(true);
+    setIsPrintPreviewOpen(true);
+  };
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
@@ -308,7 +380,7 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onPrintCurrent={() => window.print()}
-        onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+        onOpenPrintPreview={openPrintPreview}
         onOpenContactModal={() => setIsContactModalOpen(true)}
         adminSession={adminSession}
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
@@ -348,7 +420,7 @@ export default function App() {
             </button>
             <button
               id="banner-preview-pdf-btn"
-              onClick={() => setIsPrintPreviewOpen(true)}
+              onClick={openPrintPreview}
               className="bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/50 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
             >
               <Eye className="w-3.5 h-3.5 text-amber-300" />
@@ -365,12 +437,21 @@ export default function App() {
         </div>
 
         {/* View Switcher based on activeTab */}
-        <div className="transition-opacity duration-150">
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              className="min-h-64 grid place-items-center text-slate-700"
+            >
+              جارٍ تحميل الصفحة…
+            </div>
+          }
+        >
           {activeTab === "home" && (
             <HomePage
               teacherProfile={profile}
               onNavigateToTab={setActiveTab}
-              onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+              onOpenPrintPreview={openPrintPreview}
               onOpenContactModal={() => setIsContactModalOpen(true)}
             />
           )}
@@ -412,7 +493,7 @@ export default function App() {
               onNavigateToTab={setActiveTab}
               onOpenPrintPreview={(docKey) => {
                 if (docKey) setActiveTab(docKey);
-                setIsPrintPreviewOpen(true);
+                openPrintPreview();
               }}
             />
           )}
@@ -527,7 +608,7 @@ export default function App() {
             <IntensiveSupportHub
               teacherProfile={profile}
               onNavigateToTab={setActiveTab}
-              onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+              onOpenPrintPreview={openPrintPreview}
             />
           )}
 
@@ -543,7 +624,7 @@ export default function App() {
                 يمكنك معاينة أي وثيقة تربوية بمقاس A4 الحقيقي، ضبط درجات الدقة (300 DPI)، واختيار وضع الألوان أو حفظ الحبر ثم تنزيل ملف PDF جاهز فوراً.
               </p>
               <button
-                onClick={() => setIsPrintPreviewOpen(true)}
+                onClick={openPrintPreview}
                 className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 shadow-md cursor-pointer transition"
               >
                 <Eye className="w-4 h-4 text-amber-300" />
@@ -560,7 +641,7 @@ export default function App() {
           {activeTab === "primaire" && (
             <PrimaireHubPage
               onNavigateToTab={setActiveTab}
-              onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+              onOpenPrintPreview={openPrintPreview}
             />
           )}
 
@@ -580,7 +661,7 @@ export default function App() {
             <EducationalBranchPage
               levelId={activeTab as GradeLevelId}
               onNavigateToTab={setActiveTab}
-              onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+              onOpenPrintPreview={openPrintPreview}
               adminSession={adminSession}
             />
           )}
@@ -597,7 +678,7 @@ export default function App() {
               adminSession={adminSession}
             />
           )}
-        </div>
+        </Suspense>
       </main>
 
       {/* Profile Edit Modal (no-print) */}
@@ -721,12 +802,22 @@ export default function App() {
       )}
 
       {/* High-Resolution A4 Print Preview & PDF Generator Modal */}
-      <PrintPreviewModal
-        isOpen={isPrintPreviewOpen}
-        onClose={() => setIsPrintPreviewOpen(false)}
-        teacherProfile={profile}
-        initialDocument={activeTab === "print_preview" ? "timetable" : activeTab}
-      />
+      {hasOpenedPrintPreview && (
+        <Suspense
+          fallback={
+            <p role="status" className="fixed bottom-20 left-5 z-50 rounded-lg bg-white px-4 py-2 text-sm text-slate-800 shadow-lg">
+              جارٍ تحميل معاينة الطباعة…
+            </p>
+          }
+        >
+          <PrintPreviewModal
+            isOpen={isPrintPreviewOpen}
+            onClose={() => setIsPrintPreviewOpen(false)}
+            teacherProfile={profile}
+            initialDocument={activeTab === "print_preview" ? "timetable" : activeTab}
+          />
+        </Suspense>
+      )}
 
       {/* Official Contact Modal (Profpress.net) */}
       <ContactModal
@@ -832,7 +923,7 @@ export default function App() {
         onOpenPrivacyModal={() => setIsPrivacyModalOpen(true)}
         onOpenContactModal={() => setIsContactModalOpen(true)}
         onOpenSubmitTopicModal={() => setIsSubmitTopicModalOpen(true)}
-        onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+        onOpenPrintPreview={openPrintPreview}
       />
     </div>
   );
