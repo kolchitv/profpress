@@ -2,6 +2,8 @@ import { TabKey, GradeLevelId } from "../types";
 import { EDUCATIONAL_LEVELS_DATA } from "../data/educationalLevelsData";
 import { getLevelExamsStats } from "../data/levelExamsBankData";
 
+const SITE_URL = "https://www.profpress.net/";
+
 interface TabSeoConfig {
   title: string;
   description: string;
@@ -208,17 +210,19 @@ function injectDynamicJsonLd(tab: TabKey, canonicalUrl: string, seo: TabSeoConfi
           "@type": "ListItem",
           position: 1,
           name: "الرئيسية",
-          item: `${window.location.origin}/`,
+          item: SITE_URL,
         },
+        ...(levelInfo.cycle === "primary"
+          ? [{
+              "@type": "ListItem",
+              position: 2,
+              name: levelInfo.cycleTitle,
+              item: `${SITE_URL}?tab=primaire`,
+            }]
+          : []),
         {
           "@type": "ListItem",
-          position: 2,
-          name: levelInfo.cycleTitle,
-          item: `${window.location.origin}/?tab=${levelInfo.cycle === "primary" ? "primaire" : tab}`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
+          position: levelInfo.cycle === "primary" ? 3 : 2,
           name: levelInfo.title,
           item: canonicalUrl,
         },
@@ -298,10 +302,7 @@ export function updateSeoForTab(tab: TabKey): void {
     seo = DEFAULT_SEO;
   }
 
-  const canonicalUrl =
-    tab === "home"
-      ? `${window.location.origin}${window.location.pathname}`
-      : `${window.location.origin}${window.location.pathname}?tab=${tab}`;
+  const canonicalUrl = tab === "home" ? SITE_URL : `${SITE_URL}?tab=${tab}`;
 
   document.title = seo.title;
   upsertMetaTag('meta[name="description"]', "name", "description", seo.description);
@@ -315,5 +316,10 @@ export function updateSeoForTab(tab: TabKey): void {
   upsertMetaTag('meta[name="twitter:title"]', "name", "twitter:title", seo.title);
   upsertMetaTag('meta[name="twitter:description"]', "name", "twitter:description", seo.description);
   upsertCanonical(canonicalUrl);
+  for (const alternate of document.querySelectorAll<HTMLLinkElement>(
+    'link[rel="alternate"][hreflang="ar-MA"], link[rel="alternate"][hreflang="x-default"]',
+  )) {
+    alternate.href = canonicalUrl;
+  }
   injectDynamicJsonLd(tab, canonicalUrl, seo);
 }
