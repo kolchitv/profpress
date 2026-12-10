@@ -48,6 +48,12 @@ async function startServer() {
     res.sendFile(path.join(process.cwd(), "public", "sitemap.xml"));
   });
 
+  // Prevent search engines from wasting crawl budget on API endpoints
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    next();
+  });
+
   // Health check
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -151,6 +157,74 @@ async function startServer() {
     } catch (err) {
       console.error("Exam file internal proxy error:", err);
       return res.status(502).json({ error: "تعذر تحميل الملف حالياً، يرجى إعادة المحاولة." });
+    }
+  });
+
+  // Internal Middle School Arabic lesson file proxy (PDF / Word / PPTX direct download & inline preview)
+  app.get("/api/middle-lesson-file/:fileName", async (req, res) => {
+    const fileName = String(req.params.fileName || "").trim();
+    if (!/^[a-zA-Z0-9._-]+\.(pdf|docx?|pptx?)$/i.test(fileName) || fileName.includes("..")) {
+      return res.status(400).json({ error: "اسم الملف غير صالح" });
+    }
+
+    const isPreview = req.query.preview === "1" || req.query.preview === "true";
+    const requestedName = String(req.query.name || "").trim();
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const upstream = await fetch(
+        `https://files.arabicprof.com/${encodeURIComponent(fileName)}`,
+        {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ProfPress-Internal/1.0",
+            Accept: "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,*/*",
+          },
+          signal: controller.signal,
+        }
+      );
+      clearTimeout(timer);
+
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({ error: "تعذر جلب ملف الدرس المطلوب حالياً" });
+      }
+
+      const ext = path.extname(fileName).toLowerCase() || ".pdf";
+      const fallbackMime =
+        ext === ".pdf"
+          ? "application/pdf"
+          : ext === ".docx"
+          ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          : ext === ".doc"
+          ? "application/msword"
+          : ext === ".pptx"
+          ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          : "application/octet-stream";
+      const contentType = upstream.headers.get("content-type") || fallbackMime;
+
+      const safeBaseName = (requestedName || `profpress-middle-lesson`)
+        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, "-")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120);
+      const finalFileName = safeBaseName.toLowerCase().endsWith(ext)
+        ? safeBaseName
+        : `${safeBaseName}${ext}`;
+      const asciiFallback = `profpress-lesson-${fileName}`;
+
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Content-Length", String(buffer.length));
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.setHeader(
+        "Content-Disposition",
+        `${isPreview ? "inline" : "attachment"}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(finalFileName)}`
+      );
+      return res.send(buffer);
+    } catch (err) {
+      console.error("Middle lesson file internal proxy error:", err);
+      return res.status(502).json({ error: "تعذر تحميل ملف الدرس حالياً، يرجى إعادة المحاولة." });
     }
   });
 
@@ -368,16 +442,16 @@ export class ErrorOverlay extends HTMLElement {}
         description: "حمّل مجاناً فروض المراقبة المستمرة المصححة والامتحانات الإقليمية ودروس التعليم الصريح للمستوى السادس ابتدائي 6AEP.",
       },
       middle_1: {
-        title: "فروض ودروس الأولى إعدادي 2026/2027 PDF | بروف بريس",
-        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس الأولى ثانوي إعدادي لجميع المواد وخيار فرنسية.",
+        title: "دروس وفروض الأولى إعدادي 2026/2027 PDF وWord | بروف بريس",
+        description: "حمّل مجاناً 81 درساً وجذاذة في اللغة العربية (التعليم العام ومدارس الريادة) وفروض المراقبة المستمرة المصححة للأولى إعدادي PDF وWord وPPTX.",
       },
       middle_2: {
-        title: "فروض ودروس الثانية إعدادي 2026/2027 PDF | بروف بريس",
-        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس الثانية ثانوي إعدادي لجميع المواد وخيار فرنسية.",
+        title: "دروس وفروض الثانية إعدادي 2026/2027 PDF وWord | بروف بريس",
+        description: "حمّل مجاناً 81 درساً وجذاذة في اللغة العربية (التعليم العام ومدارس الريادة) وفروض المراقبة المستمرة المصححة للثانية إعدادي PDF وWord وPPTX.",
       },
       middle_3: {
-        title: "فروض وامتحانات الثالثة إعدادي 2026/2027 PDF | بروف بريس",
-        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة والامتحانات المحلية والجهوية للثالثة ثانوي إعدادي 3AC على بروف بريس.",
+        title: "دروس وفروض وامتحانات الثالثة إعدادي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً 69 درساً وجذاذة في اللغة العربية (مرشدي والريادة) وفروض المراقبة المستمرة والامتحانات المحلية والجهوية للثالثة إعدادي 3AC.",
       },
       high_common: {
         title: "فروض ودروس الجذع المشترك 2026/2027 PDF | بروف بريس",
@@ -395,6 +469,18 @@ export class ErrorOverlay extends HTMLElement {}
         title: "دروس التعليم الصريح لمؤسسات الريادة (1–6) | بروف بريس",
         description: "حمّل جميع عروض وبطاقات ومجزوءات التعليم الصريح لمؤسسات الريادة في العربية والفرنسية والرياضيات للمستويات 1 إلى 6.",
       },
+      mindmaps: {
+        title: "الخطاطات الذهنية ونموذج الخريطة الذهنية للدرس A4 | بروف بريس",
+        description: "صمّم واطبع الخريطة الذهنية للدرس (فروع حول المركز أو تسلسل بالأسهم A4 أفقي) مع خطاطات التعليم الصريح والدعم المكثف TaRL.",
+      },
+      intensive_support: {
+        title: "حصص الدعم المكثف TaRL لمؤسسات الريادة (1–6) | بروف بريس",
+        description: "حقيبة حصص الدعم المكثف طارل لجميع المستويات والمواد: عروض PPTX، جذاذات، كراسات المتعلم، وخطاطات ذهنية جاهزة.",
+      },
+      pedagogical_docs: {
+        title: "مركز الوثائق التربوية وأدوات الأستاذ 2026/2027 | بروف بريس",
+        description: "جميع وثائق الأستاذ الجاهزة للتعديل والطباعة A4: الملف التراكمي، استعمال الزمن، المذكرة اليومية، سجل الحضور، والشاشة التفاعلية.",
+      },
       classroom_screen: {
         title: "شاشة العرض التفاعلية الحماسية للدروس | أدوات الأستاذ",
         description: "اعرض دروس PowerPoint وGoogle Slides في الفصل بجانب لوحة المتسابقين، القرعة العشوائية بالصوت، مؤقت الأنشطة ومنصة التتويج.",
@@ -403,12 +489,48 @@ export class ErrorOverlay extends HTMLElement {}
         title: "مولد الجذاذات والخطاطات الذكي (EduRaeda) | بروف بريس",
         description: "أداة مدمجة داخل بروف بريس لتحويل الدروس والوثائق التعليمية إلى جذاذات تربوية وخطاطات ذهنية احترافية جاهزة للطباعة.",
       },
+      covers: {
+        title: "منشئ واجهات الملفات التربوية بالعربية والفرنسية | بروف بريس",
+        description: "صمّم وحمّل مجاناً واجهات احترافية للملف التراكمي ودفتر النصوص والجذاذات بالعربية والفرنسية جاهزة للطباعة A4.",
+      },
+      competitions: {
+        title: "مباريات التعليم 2026/2027 – التوصيفات والنماذج | بروف بريس",
+        description: "حضّر لمباريات ولوج المراكز الجهوية CRMEF وأطر التدريس بالمغرب: التوصيفات الرسمية، مواضيع الامتحانات المصححة، وعلوم التربية.",
+      },
+      professional_exams: {
+        title: "الامتحانات المهنية لوزارة التربية الوطنية | بروف بريس",
+        description: "مواضيع الامتحانات المهنية السابقة مع عناصر الإجابة، ملخصات علوم التربية والديداكتيك، والمستجدات التربوية.",
+      },
+      movements_schools: {
+        title: "الحركات الانتقالية ودليل المؤسسات بالمغرب | بروف بريس",
+        description: "تصفح دليل المؤسسات التعليمية، رموز GRESA، ومستجدات الحركات الانتقالية لنساء ورجال التعليم بالمغرب.",
+      },
+      holidays: {
+        title: "لائحة العطل المدرسية الرسمية 2026/2027 بالمغرب | بروف بريس",
+        description: "اللائحة الرسمية الكاملة للعطل المدرسية والأعياد الدينية والوطنية بالموسم الدراسي 2026/2027 جاهزة للطباعة A4.",
+      },
+      news: {
+        title: "مستجدات وأخبار التعليم بالمغرب 2026/2027 | بروف بريس",
+        description: "تابع آخر المذكرات الوزارية، مستجدات مؤسسات الريادة، الحركة الانتقالية، والامتحانات الإشهادية بالمغرب.",
+      },
+      orientation: {
+        title: "بوابة التوجيه المدرسي والجامعي بالمغرب | بروف بريس",
+        description: "دليل المدارس العليا والمعاهد، شروط الولوج، عتبات الانتقاء، ومباريات ما بعد الباكالوريا بالمغرب.",
+      },
     };
 
     const escapeHtmlAttr = (val: string) =>
       val.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-    app.use(express.static(distPath, { index: false }));
+    // Aggressive immutable caching for hashed Vite build assets so Googlebot & users load instantly
+    app.use(
+      "/assets",
+      express.static(path.join(distPath, "assets"), {
+        maxAge: "1y",
+        immutable: true,
+      })
+    );
+    app.use(express.static(distPath, { index: false, maxAge: "1h" }));
     app.get("*", (req, res) => {
       if (req.path !== "/") {
         if (/^\/(?:api|assets)(?:\/|$)/.test(req.path) || !req.accepts("html")) {
@@ -419,6 +541,7 @@ export class ErrorOverlay extends HTMLElement {}
 
       const tab = typeof req.query.tab === "string" ? req.query.tab.trim() : "";
       const meta = ssrTabMeta[tab];
+      res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
       if (!meta || !fs.existsSync(distIndexPath)) {
         return res.sendFile(distIndexPath);
       }

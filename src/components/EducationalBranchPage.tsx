@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -40,6 +40,12 @@ import { DownloadGatewayModal } from "./DownloadGatewayModal";
 import { LevelExamsBankSection } from "./LevelExamsBankSection";
 import { getLevelExamsStats } from "../data/levelExamsBankData";
 import { getDownloadGatewaySettings } from "../utils/downloadGatewaySettings";
+
+const MiddleArabicLessonsSection = lazy(() =>
+  import("./MiddleArabicLessonsSection").then((m) => ({
+    default: m.MiddleArabicLessonsSection,
+  }))
+);
 
 interface EducationalBranchPageProps {
   levelId: GradeLevelId;
@@ -895,6 +901,24 @@ export const EducationalBranchPage: React.FC<EducationalBranchPageProps> = ({
             })}
           </div>
         </div>
+
+        {/* 8.4. Middle School Arabic Lessons Bank (دروس وجذاذات الإعدادي — التعليم العام ومدارس الريادة) */}
+        {(activeCategory === "all" || activeCategory === "lessons") &&
+          (levelId === "middle_1" || levelId === "middle_2" || levelId === "middle_3") && (
+            <Suspense
+              fallback={
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-500">
+                  جارٍ تحميل بنك دروس وجذاذات السلك الإعدادي…
+                </div>
+              }
+            >
+              <MiddleArabicLessonsSection
+                levelId={levelId}
+                levelTitle={levelData.title}
+                selectedSubjectFilter={selectedSubject}
+              />
+            </Suspense>
+          )}
 
         {/* 8.5. Internal Continuous Assessment Exams Bank (فروض المراقبة المستمرة — تحميل داخلي) */}
         {(activeCategory === "all" || activeCategory === "exams") &&

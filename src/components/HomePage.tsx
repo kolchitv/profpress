@@ -1133,9 +1133,154 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* ========================================================================= */}
-      {/* 1. TOP PORTAL CATEGORIES (مستجدات، مقالات، الوثائق التربوية، التعليم الصريح...) */}
+      {/* 1. TOP PORTAL CATEGORIES (المستويات الدراسية، مستجدات، مقالات، الوثائق التربوية...) */}
       {/* ========================================================================= */}
       <section className="no-print space-y-3">
+        {/* Prominent Clear Card: المستويات الدراسية (ابتدائي • إعدادي • ثانوي تأهيلي) */}
+        <div
+          id="home-featured-levels-card"
+          className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs border-b-4 border-b-blue-700 space-y-3.5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-black text-slate-900 font-cairo">
+                  المستويات الدراسية — دروس وجذاذات وفروض مصححة PDF وWord
+                </h2>
+                <p className="text-xs text-slate-600">
+                  اختر السلك والمستوى للوصول الفوري إلى الدروس، الجذاذات، وفروض المراقبة المستمرة المصححة
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="/?tab=primaire"
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  onNavigateToTab("primaire");
+                }
+              }}
+              className="bg-blue-50 hover:bg-blue-700 text-blue-800 hover:text-white border border-blue-200 hover:border-blue-700 font-black text-xs px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 transition shrink-0 whitespace-nowrap"
+            >
+              <span>فضاء الابتدائي الشامل</span>
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* التعليم الابتدائي */}
+            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-black text-blue-900">
+                <span className="flex items-center gap-1.5">
+                  <Baby className="w-4 h-4 text-blue-700" />
+                  <span>التعليم الابتدائي</span>
+                </span>
+                <span className="text-[11px] font-bold text-slate-500">1AEP – 6AEP</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: "primary_1", label: "الأول" },
+                    { id: "primary_2", label: "الثاني" },
+                    { id: "primary_3", label: "الثالث" },
+                    { id: "primary_4", label: "الرابع" },
+                    { id: "primary_5", label: "الخامس" },
+                    { id: "primary_6", label: "السادس" },
+                  ] as { id: TabKey; label: string }[]
+                ).map((lvl) => (
+                  <a
+                    key={lvl.id}
+                    href={`/?tab=${lvl.id}`}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        onNavigateToTab(lvl.id);
+                      }
+                    }}
+                    className="bg-white hover:bg-blue-700 text-slate-800 hover:text-white border border-slate-200 hover:border-blue-700 rounded-lg py-1.5 px-2 text-xs font-bold text-center transition whitespace-nowrap"
+                  >
+                    {lvl.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* التعليم الإعدادي */}
+            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-black text-emerald-900">
+                <span className="flex items-center gap-1.5">
+                  <School className="w-4 h-4 text-emerald-700" />
+                  <span>التعليم الإعدادي</span>
+                </span>
+                <span className="text-[11px] font-bold text-emerald-700">دروس الريادة + فروض</span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {(
+                  [
+                    { id: "middle_1", label: "الأولى ثانوي إعدادي (1AC)" },
+                    { id: "middle_2", label: "الثانية ثانوي إعدادي (2AC)" },
+                    { id: "middle_3", label: "الثالثة ثانوي إعدادي (3AC)" },
+                  ] as { id: TabKey; label: string }[]
+                ).map((lvl) => (
+                  <a
+                    key={lvl.id}
+                    href={`/?tab=${lvl.id}`}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        onNavigateToTab(lvl.id);
+                      }
+                    }}
+                    className="bg-white hover:bg-emerald-700 text-slate-800 hover:text-white border border-slate-200 hover:border-emerald-700 rounded-lg py-1.5 px-3 text-xs font-bold flex items-center justify-between transition"
+                  >
+                    <span>{lvl.label}</span>
+                    <ChevronLeft className="w-3.5 h-3.5 opacity-60" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* التعليم الثانوي التأهيلي */}
+            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-black text-purple-900">
+                <span className="flex items-center gap-1.5">
+                  <GraduationCap className="w-4 h-4 text-purple-700" />
+                  <span>التعليم الثانوي التأهيلي</span>
+                </span>
+                <span className="text-[11px] font-bold text-slate-500">TC · 1BAC · 2BAC</span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {(
+                  [
+                    { id: "high_common", label: "الجذع المشترك (علمي وأدبي)" },
+                    { id: "high_1bac", label: "الأولى باكالوريا (1BAC)" },
+                    { id: "high_2bac", label: "الثانية باكالوريا (2BAC)" },
+                  ] as { id: TabKey; label: string }[]
+                ).map((lvl) => (
+                  <a
+                    key={lvl.id}
+                    href={`/?tab=${lvl.id}`}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        onNavigateToTab(lvl.id);
+                      }
+                    }}
+                    className="bg-white hover:bg-purple-700 text-slate-800 hover:text-white border border-slate-200 hover:border-purple-700 rounded-lg py-1.5 px-3 text-xs font-bold flex items-center justify-between transition"
+                  >
+                    <span>{lvl.label}</span>
+                    <ChevronLeft className="w-3.5 h-3.5 opacity-60" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* 10 Responsive Rounded Cards Bar (5x2 on desktop) + Featured Generator Card */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {portalCategories.map((item) => {

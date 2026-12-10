@@ -32,6 +32,7 @@ import {
   ChevronUp,
   FolderOpen,
   HardDrive,
+  GitBranch,
 } from "lucide-react";
 import { TeacherProfile } from "../types";
 import {
@@ -53,11 +54,13 @@ import {
 import { TarlFrenchMindMap } from "./TarlFrenchMindMap";
 import { ArabicTarlMindMapView } from "./ArabicTarlMindMapView";
 import { RemediationMindMapsViewer } from "./RemediationMindMapsViewer";
+import { PioneerLessonMindMapTemplate } from "./PioneerLessonMindMapTemplate";
 import { DownloadGatewayModal } from "./DownloadGatewayModal";
 import { getDownloadGatewaySettings } from "../utils/downloadGatewaySettings";
 
 export type MindMapCategory =
   | "all"
+  | "pioneer_lesson_plan"
   | "remediation_intensive"
   | "explicit_weeks_1_3"
   | "arabic_tarl"
@@ -561,7 +564,9 @@ ${currentArabic.objectifs}
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-2 justify-end">
-            {selectedCategory !== "tarl_french" && selectedCategory !== "explicit_weeks_1_3" && (
+            {selectedCategory !== "tarl_french" &&
+              selectedCategory !== "explicit_weeks_1_3" &&
+              selectedCategory !== "pioneer_lesson_plan" && (
               <button
                 type="button"
                 onClick={() => setIsEditMode(!isEditMode)}
@@ -576,7 +581,9 @@ ${currentArabic.objectifs}
               </button>
             )}
 
-            {selectedCategory !== "tarl_french" && selectedCategory !== "explicit_weeks_1_3" && (
+            {selectedCategory !== "tarl_french" &&
+              selectedCategory !== "explicit_weeks_1_3" &&
+              selectedCategory !== "pioneer_lesson_plan" && (
               <button
                 type="button"
                 onClick={handleSaveAll}
@@ -588,7 +595,9 @@ ${currentArabic.objectifs}
               </button>
             )}
 
-            {selectedCategory !== "tarl_french" && selectedCategory !== "explicit_weeks_1_3" && (
+            {selectedCategory !== "tarl_french" &&
+              selectedCategory !== "explicit_weeks_1_3" &&
+              selectedCategory !== "pioneer_lesson_plan" && (
               <button
                 type="button"
                 onClick={handleCopySummary}
@@ -613,6 +622,22 @@ ${currentArabic.objectifs}
 
         {/* Categories Tab Navigation */}
         <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("pioneer_lesson_plan")}
+            className={`px-4 py-2 rounded-xl font-black flex items-center gap-2 transition cursor-pointer ${
+              selectedCategory === "pioneer_lesson_plan"
+                ? "bg-amber-400 text-slate-950 shadow-md ring-2 ring-white/50"
+                : "bg-blue-600/80 hover:bg-blue-500 text-white border border-blue-400/50"
+            }`}
+          >
+            <GitBranch className="w-4 h-4" />
+            <span>نموذج الخريطة الذهنية للدرس (فروع حول المركز / أسهم A4)</span>
+            <span className="bg-slate-950 text-amber-300 text-[10px] font-black px-1.5 py-0.5 rounded">
+              المدرسة الرائدة
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => setSelectedCategory("remediation_intensive")}
@@ -723,8 +748,42 @@ ${currentArabic.objectifs}
         </div>
       </div>
 
+      {/* Featured Banner: نموذج الخريطة الذهنية للدرس (بمراحل الحصة ومددها — A4 أفقي) */}
+      {selectedCategory !== "pioneer_lesson_plan" && (
+        <div className="no-print bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-blue-700">
+              <span>نموذج تفاعلي جديد</span>
+              <span>·</span>
+              <span>التعليم الصريح والدعم المكثف TaRL</span>
+              <span>·</span>
+              <span>جاهز للطباعة A4 أفقي</span>
+            </div>
+            <h2 className="text-base sm:text-lg font-black text-slate-900">
+              نموذج الخريطة الذهنية للدرس — بمراحل الحصة ومددها الزمنية (فروع حول المركز أو تسلسل بالأسهم)
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              تعديل فوري للعنوان والمراحل والمدد الزمنية، ترويسة الوزارة الرسمية، ألوان حسب المادة أو أبيض وأسود اقتصادي، ونموذج فارغ للكتابة اليدوية.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("pioneer_lesson_plan");
+              const el = document.getElementById("mindmaps-viewer-zone");
+              if (el) el.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="bg-blue-700 hover:bg-blue-800 text-white font-black text-xs px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-xs shrink-0 whitespace-nowrap"
+          >
+            <GitBranch className="w-4 h-4" />
+            <span>فتح نموذج الخريطة الذهنية للدرس</span>
+          </button>
+        </div>
+      )}
+
       {/* Featured Banner: خطاطات الأسابيع 1 و2 و3 جاهزة للتحميل */}
-      {selectedCategory !== "explicit_weeks_1_3" && (
+      {selectedCategory !== "explicit_weeks_1_3" && selectedCategory !== "pioneer_lesson_plan" && (
         <div className="no-print bg-gradient-to-l from-emerald-50 via-white to-teal-50 border border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -775,6 +834,7 @@ ${currentArabic.objectifs}
       )}
 
       {/* 2. Interactive Search & Filters Bar for All Mind Maps (حقل بحث وتصفية متقدم للخرائط الذهنية) */}
+      {selectedCategory !== "pioneer_lesson_plan" && (
       <div className="no-print bg-white rounded-3xl border border-slate-200 p-5 md:p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
@@ -1075,10 +1135,13 @@ ${currentArabic.objectifs}
           </div>
         )}
       </div>
+      )}
 
       {/* 3. Main Content for Selected Mind Map Category */}
       <div id="mindmaps-viewer-zone">
-        {selectedCategory === "remediation_intensive" ? (
+        {selectedCategory === "pioneer_lesson_plan" ? (
+          <PioneerLessonMindMapTemplate teacherProfile={teacherProfile} />
+        ) : selectedCategory === "remediation_intensive" ? (
           <RemediationMindMapsViewer
             teacherProfile={teacherProfile}
             initialLevel={remediationLevel}

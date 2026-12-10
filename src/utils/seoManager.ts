@@ -203,6 +203,8 @@ function injectDynamicJsonLd(tab: TabKey, canonicalUrl: string, seo: TabSeoConfi
     const gradeId = tab as GradeLevelId;
     const levelInfo = EDUCATIONAL_LEVELS_DATA[gradeId];
     const examsStats = getLevelExamsStats(gradeId);
+    const middleLessonsCount =
+      gradeId === "middle_1" ? 81 : gradeId === "middle_2" ? 81 : gradeId === "middle_3" ? 69 : 0;
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -231,7 +233,10 @@ function injectDynamicJsonLd(tab: TabKey, canonicalUrl: string, seo: TabSeoConfi
 
     graph.push({
       "@type": "Course",
-      name: `${levelInfo.title} – دروس وجذاذات و${examsStats.modelsCount} فرض مصحح ${levelInfo.academicYear}`,
+      name:
+        middleLessonsCount > 0
+          ? `${levelInfo.title} – ${middleLessonsCount} درس وجذاذة و${examsStats.modelsCount} فرض مصحح ${levelInfo.academicYear}`
+          : `${levelInfo.title} – دروس وجذاذات و${examsStats.modelsCount} فرض مصحح ${levelInfo.academicYear}`,
       description: seo.description,
       inLanguage: "ar-MA",
       educationalLevel: levelInfo.title,
@@ -277,19 +282,31 @@ export function updateSeoForTab(tab: TabKey): void {
     const gradeId = tab as GradeLevelId;
     const lvl = EDUCATIONAL_LEVELS_DATA[gradeId];
     const examsStats = getLevelExamsStats(gradeId);
+    const middleLessonsCount =
+      gradeId === "middle_1" ? 81 : gradeId === "middle_2" ? 81 : gradeId === "middle_3" ? 69 : 0;
     const examsSnippet =
       examsStats.modelsCount > 0
         ? `و${examsStats.modelsCount} فرض مصحح PDF وWord`
         : "وفروض المراقبة المستمرة";
 
     seo = {
-      title: `فروض ودروس ${lvl.title} ${lvl.academicYear} PDF | بروف بريس`,
-      description: `حمّل مجاناً دروس وجذاذات ${examsSnippet} لـ ${lvl.title} في ${lvl.subjects.slice(0, 4).join("، ")} للموسم ${lvl.academicYear} على بروف بريس.`,
+      title:
+        middleLessonsCount > 0
+          ? `دروس وفروض ${lvl.title} ${lvl.academicYear} PDF وWord | بروف بريس`
+          : `فروض ودروس ${lvl.title} ${lvl.academicYear} PDF | بروف بريس`,
+      description:
+        middleLessonsCount > 0
+          ? `حمّل مجاناً ${middleLessonsCount} درساً وجذاذة في اللغة العربية (التعليم العام ومدارس الريادة) ${examsSnippet} لـ ${lvl.title} PDF وWord وPPTX.`
+          : `حمّل مجاناً دروس وجذاذات ${examsSnippet} لـ ${lvl.title} في ${lvl.subjects.slice(0, 4).join("، ")} للموسم ${lvl.academicYear} على بروف بريس.`,
       keywords: [
         lvl.title,
         lvl.shortTitle,
+        `دروس ${lvl.title}`,
         `فروض ${lvl.title}`,
         `فروض ${lvl.shortTitle} مع التصحيح`,
+        ...(middleLessonsCount > 0
+          ? ["مدارس الريادة الإعدادي", "التدريس الصريح", "مرشدي في اللغة العربية", "المفيد في اللغة العربية", "المختار في اللغة العربية", "الرائد في اللغة العربية"]
+          : []),
         ...lvl.subjects,
         "دروس",
         "جذاذات",
