@@ -41,6 +41,15 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
   const [isMiddleOpen, setIsMiddleOpen] = useState(true);
   const [isHighOpen, setIsHighOpen] = useState(true);
 
+  const handleTabLink = (event: React.MouseEvent<HTMLAnchorElement>, tab: TabKey) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    onNavigateToTab(tab);
+  };
+
   // Primary sub-items
   const primaryItems: { id: GradeLevelId; label: string; code: string; badge?: string }[] = [
     { id: "primary_1", label: "الأول ابتدائي", code: "1AEP" },
@@ -156,8 +165,9 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
             {/* 1. Primary Cycle Branch (سلك التعليم الابتدائي) */}
             <div className="bg-white border border-blue-200/90 rounded-2xl p-3 sm:p-4 shadow-2xs hover:shadow-xs transition flex flex-col md:flex-row md:items-center gap-3 md:gap-4 w-full max-w-full">
               {/* Branch Root / Cycle Header Node */}
-              <div 
-                onClick={() => onNavigateToTab("primaire")}
+              <a
+                href="/?tab=primaire"
+                onClick={(event) => handleTabLink(event, "primaire")}
                 className={`w-full md:w-56 shrink-0 bg-blue-50/90 hover:bg-blue-100/90 border border-blue-200 rounded-xl p-2.5 sm:p-3 flex items-center justify-between text-right cursor-pointer transition-colors group ${
                   activeTab === "primaire" ? "ring-2 ring-blue-600 bg-blue-100/90" : ""
                 }`}
@@ -185,7 +195,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 <div className="hidden md:flex items-center text-blue-400 group-hover:text-blue-700 transition-colors">
                   <ChevronLeft className="w-4 h-4" />
                 </div>
-              </div>
+              </a>
 
               {/* Connecting Tree Line (desktop only) */}
               <div className="w-5 h-0.5 bg-blue-300 shrink-0 hidden md:block" />
@@ -195,11 +205,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 {primaryItems.map((item) => {
                   const isActive = activeTab === item.id;
                   return (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
                       id={`tree-node-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`p-2 sm:p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center justify-center gap-0.5 sm:gap-1 min-w-0 ${
                         isActive
                           ? "bg-blue-600 text-white border-blue-600 shadow-sm"
@@ -225,7 +235,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                           </span>
                         )}
                       </div>
-                    </button>
+                    </a>
                   );
                 })}
               </div>
@@ -262,11 +272,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 {middleItems.map((item) => {
                   const isActive = activeTab === item.id;
                   return (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
                       id={`tree-node-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`p-2.5 sm:p-3 rounded-xl border text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 min-w-0 ${
                         isActive
                           ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
@@ -292,7 +302,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                           </span>
                         )}
                       </div>
-                    </button>
+                    </a>
                   );
                 })}
               </div>
@@ -329,11 +339,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 {highItems.map((item) => {
                   const isActive = activeTab === item.id;
                   return (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
                       id={`tree-node-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`p-2.5 sm:p-3 rounded-xl border text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 min-w-0 ${
                         isActive
                           ? "bg-purple-600 text-white border-purple-600 shadow-sm"
@@ -359,7 +369,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                           </span>
                         )}
                       </div>
-                    </button>
+                    </a>
                   );
                 })}
               </div>
@@ -373,10 +383,10 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full md:w-auto">
-                <button
-                  type="button"
+                <a
                   id="btn-tree-competitions"
-                  onClick={() => onNavigateToTab("competitions")}
+                  href="/?tab=competitions"
+                  onClick={(event) => handleTabLink(event, "competitions")}
                   className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs ${
                     activeTab === "competitions"
                       ? "bg-blue-600 text-white shadow-xs"
@@ -385,12 +395,12 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 >
                   <Trophy className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">الشامل لمباراة التعليم (ابتدائي وثانوي)</span>
-                </button>
+                </a>
 
-                <button
-                  type="button"
+                <a
                   id="btn-tree-orientation"
-                  onClick={() => onNavigateToTab("orientation")}
+                  href="/?tab=orientation"
+                  onClick={(event) => handleTabLink(event, "orientation")}
                   className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs ${
                     activeTab === "orientation"
                       ? "bg-purple-600 text-white shadow-xs"
@@ -399,7 +409,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 >
                   <Compass className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">فضاء التوجيه وعتبات المدارس العليا</span>
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -432,11 +442,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
 
                 <div className="grid grid-cols-2 gap-1.5">
                   {primaryItems.map((item) => (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
                       id={`grid-btn-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`text-right p-2 rounded-xl text-xs font-bold transition cursor-pointer border min-w-0 ${
                         activeTab === item.id
                           ? "bg-blue-600 text-white border-blue-600"
@@ -445,28 +455,28 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                     >
                       <span className="block truncate">{item.label}</span>
                       <span className="text-[9px] opacity-70 block">{item.code}</span>
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1.5 pt-1">
-                <button
-                  type="button"
+                <a
                   id="grid-btn-primary-hub"
-                  onClick={() => onNavigateToTab("primaire")}
+                  href="/?tab=primaire"
+                  onClick={(event) => handleTabLink(event, "primaire")}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black py-2 rounded-xl transition cursor-pointer text-center flex items-center justify-center gap-1 shadow-2xs"
                 >
                   <span>فضاء الابتدائي الشامل (دروس • فروض)</span>
                   <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigateToTab("primary_6")}
+                </a>
+                <a
+                  href="/?tab=primary_6"
+                  onClick={(event) => handleTabLink(event, "primary_6")}
                   className="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-black py-1.5 rounded-xl transition cursor-pointer text-center"
                 >
                   الامتحان الموحد الإقليمي (السادس) ←
-                </button>
+                </a>
               </div>
             </div>
 
@@ -490,11 +500,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
 
                 <div className="space-y-1.5">
                   {middleItems.map((item) => (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
                       id={`grid-btn-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-bold transition cursor-pointer border min-w-0 ${
                         activeTab === item.id
                           ? "bg-emerald-600 text-white border-emerald-600"
@@ -503,18 +513,18 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                     >
                       <span className="truncate">{item.label}</span>
                       <span className="text-[10px] font-mono shrink-0 mr-1">{item.code}</span>
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigateToTab("middle_3")}
+              <a
+                href="/?tab=middle_3"
+                onClick={(event) => handleTabLink(event, "middle_3")}
                 className="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-black py-2 rounded-xl transition cursor-pointer text-center"
               >
                 الموحد الجهوي والمحلي (3AC) ←
-              </button>
+              </a>
             </div>
 
             {/* Column 3: الثانوي */}
@@ -537,11 +547,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
 
                 <div className="space-y-1.5">
                   {highItems.map((item) => (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
                       id={`grid-btn-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-bold transition cursor-pointer border min-w-0 ${
                         activeTab === item.id
                           ? "bg-purple-600 text-white border-purple-600"
@@ -550,18 +560,18 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                     >
                       <span className="truncate">{item.label}</span>
                       <span className="text-[10px] font-mono shrink-0 mr-1">{item.code}</span>
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigateToTab("high_2bac")}
+              <a
+                href="/?tab=high_2bac"
+                onClick={(event) => handleTabLink(event, "high_2bac")}
                 className="w-full bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-black py-2 rounded-xl transition cursor-pointer text-center"
               >
                 الامتحان الوطني للباكالوريا (2BAC) ←
-              </button>
+              </a>
             </div>
 
             {/* Column 4: مباريات وتوجيه */}
@@ -583,9 +593,9 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                 </div>
 
                 <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToTab("competitions")}
+                  <a
+                    href="/?tab=competitions"
+                    onClick={(event) => handleTabLink(event, "competitions")}
                     className={`w-full text-right p-2.5 rounded-xl text-xs font-bold transition cursor-pointer border min-w-0 ${
                       activeTab === "competitions"
                         ? "bg-blue-600 text-white border-blue-600"
@@ -594,11 +604,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                   >
                     <div className="font-black truncate">مباريات التعليم والوظيفة</div>
                     <div className="text-[10px] opacity-75 mt-0.5 truncate">أطر التدريس والتفتيش</div>
-                  </button>
+                  </a>
 
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToTab("orientation")}
+                  <a
+                    href="/?tab=orientation"
+                    onClick={(event) => handleTabLink(event, "orientation")}
                     className={`w-full text-right p-2.5 rounded-xl text-xs font-bold transition cursor-pointer border min-w-0 ${
                       activeTab === "orientation"
                         ? "bg-purple-600 text-white border-purple-600"
@@ -607,7 +617,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                   >
                     <div className="font-black truncate">فضاء التوجيه والمدارس العليا</div>
                     <div className="text-[10px] opacity-75 mt-0.5 truncate">عتبات الانتقاء (Seuils)</div>
-                  </button>
+                  </a>
                 </div>
               </div>
 
@@ -651,10 +661,10 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
               <div className="bg-white px-4 sm:px-5 py-3 animate-fadeIn divide-y divide-slate-100/80">
                 {primaryPairs.map((pair, idx) => (
                   <div key={idx} className="grid grid-cols-2 py-2.5 first:pt-1 last:pb-1 text-xs sm:text-sm text-slate-700 gap-2">
-                    <button
-                      type="button"
+                    <a
                       id={`btn-branch-${pair.right.id}`}
-                      onClick={() => onNavigateToTab(pair.right.id as TabKey)}
+                      href={`/?tab=${pair.right.id}`}
+                      onClick={(event) => handleTabLink(event, pair.right.id)}
                       className={`text-right py-1 px-2 rounded-lg transition-all cursor-pointer font-bold truncate ${
                         activeTab === pair.right.id
                           ? "text-blue-700 bg-blue-50 font-black"
@@ -662,11 +672,11 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                       }`}
                     >
                       {pair.right.label}
-                    </button>
-                    <button
-                      type="button"
+                    </a>
+                    <a
                       id={`btn-branch-${pair.left.id}`}
-                      onClick={() => onNavigateToTab(pair.left.id as TabKey)}
+                      href={`/?tab=${pair.left.id}`}
+                      onClick={(event) => handleTabLink(event, pair.left.id)}
                       className={`text-right py-1 px-2 rounded-lg transition-all cursor-pointer font-bold truncate ${
                         activeTab === pair.left.id
                           ? "text-blue-700 bg-blue-50 font-black"
@@ -674,19 +684,19 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                       }`}
                     >
                       {pair.left.label}
-                    </button>
+                    </a>
                   </div>
                 ))}
 
                 <div className="pt-2 pb-1">
-                  <button
-                    type="button"
-                    onClick={() => onNavigateToTab("primaire")}
+                  <a
+                    href="/?tab=primaire"
+                    onClick={(event) => handleTabLink(event, "primaire")}
                     className="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
                   >
                     <span>عرض فضاء الابتدائي الشامل (دروس • فروض • مخططات • خرائط)</span>
                     <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
+                  </a>
                 </div>
               </div>
             )}
@@ -719,10 +729,10 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
               <div className="bg-white px-4 sm:px-5 py-3 animate-fadeIn divide-y divide-slate-100/80">
                 {middleItems.map((item) => (
                   <div key={item.id} className="py-2 first:pt-1 last:pb-1">
-                    <button
-                      type="button"
+                    <a
                       id={`btn-branch-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`w-full text-right py-1.5 px-2 rounded-lg transition-all cursor-pointer font-bold text-xs sm:text-sm truncate ${
                         activeTab === item.id
                           ? "text-emerald-700 bg-emerald-50 font-black"
@@ -730,7 +740,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                       }`}
                     >
                       {item.label}
-                    </button>
+                    </a>
                   </div>
                 ))}
               </div>
@@ -764,10 +774,10 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
               <div className="bg-white px-4 sm:px-5 py-3 animate-fadeIn divide-y divide-slate-100/80">
                 {highItems.map((item) => (
                   <div key={item.id} className="py-2 first:pt-1 last:pb-1">
-                    <button
-                      type="button"
+                    <a
                       id={`btn-branch-${item.id}`}
-                      onClick={() => onNavigateToTab(item.id as TabKey)}
+                      href={`/?tab=${item.id}`}
+                      onClick={(event) => handleTabLink(event, item.id)}
                       className={`w-full text-right py-1.5 px-2 rounded-lg transition-all cursor-pointer font-bold text-xs sm:text-sm truncate ${
                         activeTab === item.id
                           ? "text-purple-700 bg-purple-50 font-black"
@@ -775,7 +785,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
                       }`}
                     >
                       {item.label}
-                    </button>
+                    </a>
                   </div>
                 ))}
               </div>
@@ -784,10 +794,10 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
 
           {/* Bottom Actions */}
           <div className="p-3 bg-slate-50/60 border-t border-slate-100 flex items-center gap-2.5">
-            <button
-              type="button"
+            <a
               id="btn-accordion-competitions"
-              onClick={() => onNavigateToTab("competitions")}
+              href="/?tab=competitions"
+              onClick={(event) => handleTabLink(event, "competitions")}
               className={`flex-1 py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold text-center transition cursor-pointer shadow-2xs truncate ${
                 activeTab === "competitions"
                   ? "bg-blue-600 text-white border-blue-600 shadow-sm"
@@ -795,12 +805,12 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
               }`}
             >
               مباريات
-            </button>
+            </a>
 
-            <button
-              type="button"
+            <a
               id="btn-accordion-orientation"
-              onClick={() => onNavigateToTab("orientation")}
+              href="/?tab=orientation"
+              onClick={(event) => handleTabLink(event, "orientation")}
               className={`flex-1 py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold text-center transition cursor-pointer shadow-2xs truncate ${
                 activeTab === "orientation"
                   ? "bg-purple-600 text-white border-purple-600 shadow-sm"
@@ -808,7 +818,7 @@ export const EducationalCyclesAccordion: React.FC<EducationalCyclesAccordionProp
               }`}
             >
               توجيه
-            </button>
+            </a>
           </div>
         </div>
       )}
