@@ -410,6 +410,13 @@ export class ErrorOverlay extends HTMLElement {}
 
     app.use(express.static(distPath, { index: false }));
     app.get("*", (req, res) => {
+      if (req.path !== "/") {
+        if (/^\/(?:api|assets)(?:\/|$)/.test(req.path) || !req.accepts("html")) {
+          return res.sendStatus(404);
+        }
+        return res.status(404).sendFile(path.join(distPath, "404.html"));
+      }
+
       const tab = typeof req.query.tab === "string" ? req.query.tab.trim() : "";
       const meta = ssrTabMeta[tab];
       if (!meta || !fs.existsSync(distIndexPath)) {
