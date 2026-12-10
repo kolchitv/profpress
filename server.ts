@@ -432,6 +432,10 @@ export class ErrorOverlay extends HTMLElement {}
           `<link rel="canonical" href="${canonical}" />`
         )
         .replace(
+          /<link\s+rel="alternate"\s+hreflang="(ar-MA|x-default)"[^>]*>/g,
+          `<link rel="alternate" hreflang="$1" href="${canonical}" />`
+        )
+        .replace(
           /<meta\s+property="og:url"[^>]*>/,
           `<meta property="og:url" content="${canonical}" />`
         )
