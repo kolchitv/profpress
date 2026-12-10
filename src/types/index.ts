@@ -190,6 +190,7 @@ export interface TopicItem {
   author: string;
   authorImage?: string;
   authorBio?: string;
+  coverImage?: string;
   urgent?: boolean;
   summary: string;
   content: string;

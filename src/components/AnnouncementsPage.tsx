@@ -61,6 +61,7 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
                 ...item,
                 authorImage: fresh.authorImage || item.authorImage,
                 authorBio: fresh.authorBio || item.authorBio,
+                coverImage: fresh.coverImage || item.coverImage,
                 downloadUrl: fresh.downloadUrl || item.downloadUrl,
                 downloadLabel: fresh.downloadLabel || item.downloadLabel,
                 downloads: fresh.downloads && fresh.downloads.length > 0 ? fresh.downloads : item.downloads,
@@ -661,15 +662,22 @@ export const AnnouncementsPage: React.FC<AnnouncementsPageProps> = ({
                     onClick={() => handleOpenTopic(topic)}
                     className={`bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 relative overflow-hidden ${theme.topBorder}`}
                   >
-                    {/* Right Area (RTL): Nature Icon + Category Badge + Date + Title */}
+                    {/* Right Area (RTL): Cover Thumbnail or Nature Icon + Category Badge + Date + Title */}
                     <div className="flex items-start sm:items-center gap-3.5 w-full sm:w-auto flex-1">
-                      {/* Nature Icon in rounded squircle matching screenshot */}
-                      <div
-                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${theme.iconBg} border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}
-                        title={`طبيعة الموضوع: ${topic.categoryLabel}`}
-                      >
-                        <NatureIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-                      </div>
+                      {topic.coverImage ? (
+                        <img
+                          src={topic.coverImage}
+                          alt={topic.title}
+                          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-slate-200 shrink-0 shadow-xs group-hover:scale-105 transition-transform"
+                        />
+                      ) : (
+                        <div
+                          className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${theme.iconBg} border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}
+                          title={`طبيعة الموضوع: ${topic.categoryLabel}`}
+                        >
+                          <NatureIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                        </div>
+                      )}
 
                       {/* Topic Metadata & Main Title */}
                       <div className="space-y-1 flex-1">

@@ -453,6 +453,17 @@ export const TopicArticlePageView: React.FC<TopicArticlePageViewProps> = ({
 
         {/* Article Body Area */}
         <div className="p-6 sm:p-8 md:p-10 space-y-8">
+          {/* Featured Cover Poster (if provided) */}
+          {topic.coverImage && (
+            <figure className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950/5 shadow-sm max-w-2xl mx-auto">
+              <img
+                src={topic.coverImage}
+                alt={topic.title}
+                className="w-full h-auto object-contain max-h-[540px] mx-auto"
+              />
+            </figure>
+          )}
+
           {/* Summary / Chapeau Highlight Box */}
           {topic.summary && (
             <div className="bg-gradient-to-r from-blue-50/70 via-slate-50 to-blue-50/50 p-5 sm:p-6 rounded-2xl border-r-4 border-blue-600 border border-slate-200/80 shadow-2xs">
