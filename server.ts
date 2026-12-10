@@ -86,6 +86,71 @@ async function startServer() {
     }
   });
 
+  // Internal exam file proxy for direct download & in-app PDF preview (no external redirect)
+  app.get("/api/exam-file/:fileId", async (req, res) => {
+    const fileId = String(req.params.fileId || "").trim();
+    if (!/^[a-f0-9]{8,24}$/i.test(fileId)) {
+      return res.status(400).json({ error: "معرّف الملف غير صالح" });
+    }
+
+    const isPreview = req.query.preview === "1" || req.query.preview === "true";
+    const requestedName = String(req.query.name || "").trim();
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const upstream = await fetch(
+        `https://babobi.ma/prof/public/library/dl/${encodeURIComponent(fileId)}`,
+        {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ProfPress-Internal/1.0",
+            Accept: "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*",
+          },
+          signal: controller.signal,
+        }
+      );
+      clearTimeout(timer);
+
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({ error: "تعذر جلب الملف المطلوب حالياً" });
+      }
+
+      const contentType = upstream.headers.get("content-type") || "application/pdf";
+      let ext = ".pdf";
+      if (contentType.includes("wordprocessingml")) {
+        ext = ".docx";
+      } else if (contentType.includes("msword")) {
+        ext = ".doc";
+      } else if (contentType.includes("zip")) {
+        ext = ".zip";
+      }
+
+      const safeBaseName = (requestedName || `profpress-exam-${fileId}`)
+        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, "-")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120);
+      const finalFileName = safeBaseName.toLowerCase().endsWith(ext)
+        ? safeBaseName
+        : `${safeBaseName}${ext}`;
+      const asciiFallback = `profpress-exam-${fileId}${ext}`;
+
+      const buffer = Buffer.from(await upstream.arrayBuffer());
+
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Content-Length", String(buffer.length));
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.setHeader(
+        "Content-Disposition",
+        `${isPreview ? "inline" : "attachment"}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(finalFileName)}`
+      );
+      return res.send(buffer);
+    } catch (err) {
+      console.error("Exam file internal proxy error:", err);
+      return res.status(502).json({ error: "تعذر تحميل الملف حالياً، يرجى إعادة المحاولة." });
+    }
+  });
+
   // AI-powered Massar & Pedagogical Remark Generator
   app.post("/api/generate-remarks", async (req, res) => {
     try {

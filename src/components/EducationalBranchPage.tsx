@@ -37,6 +37,8 @@ import { EDUCATIONAL_LEVELS_DATA } from "../data/educationalLevelsData";
 import { EducationalResourceReaderModal } from "./EducationalResourceReaderModal";
 import { EducationalResourceEditorModal } from "./EducationalResourceEditorModal";
 import { DownloadGatewayModal } from "./DownloadGatewayModal";
+import { LevelExamsBankSection } from "./LevelExamsBankSection";
+import { getLevelExamsStats } from "../data/levelExamsBankData";
 import { getDownloadGatewaySettings } from "../utils/downloadGatewaySettings";
 
 interface EducationalBranchPageProps {
@@ -68,6 +70,7 @@ export const EducationalBranchPage: React.FC<EducationalBranchPageProps> = ({
   adminSession,
 }) => {
   const levelData = EDUCATIONAL_LEVELS_DATA[levelId] || EDUCATIONAL_LEVELS_DATA["primary_1"];
+  const internalExamsStats = getLevelExamsStats(levelId);
 
   const mergeResourcesWithDefaults = (
     savedList: EducationalResourceItem[],
@@ -455,8 +458,11 @@ export const EducationalBranchPage: React.FC<EducationalBranchPageProps> = ({
               <span className="bg-amber-400 text-slate-950 text-xs px-3 py-1 rounded-full font-black">
                 الموسم الدراسي {levelData.academicYear}
               </span>
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs px-3 py-1 rounded-full font-bold">
+              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs px-3 py-1 rounded-full font-bold tabular-nums">
                 {levelData.totalResources} وثيقة ومرجع
+                {internalExamsStats.modelsCount > 0
+                  ? ` + ${internalExamsStats.modelsCount} فرض مصحح`
+                  : ""}
               </span>
             </div>
 
@@ -889,6 +895,16 @@ export const EducationalBranchPage: React.FC<EducationalBranchPageProps> = ({
             })}
           </div>
         </div>
+
+        {/* 8.5. Internal Continuous Assessment Exams Bank (فروض المراقبة المستمرة — تحميل داخلي) */}
+        {(activeCategory === "all" || activeCategory === "exams") &&
+          internalExamsStats.modelsCount > 0 && (
+            <LevelExamsBankSection
+              levelId={levelId}
+              levelTitle={levelData.title}
+              selectedSubjectFilter={selectedSubject}
+            />
+          )}
 
         {/* 9. Resources Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

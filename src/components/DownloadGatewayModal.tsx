@@ -72,6 +72,7 @@ export const DownloadGatewayModal: React.FC<DownloadGatewayModalProps> = ({
     effectiveUrl !== "#" &&
     !effectiveUrl.startsWith("javascript:");
   const isGoogleDrive = /drive\.google\.com|docs\.google\.com/i.test(effectiveUrl);
+  const isInternalDownload = effectiveUrl.startsWith("/api/");
 
   const [settings, setSettings] = useState<DownloadGatewaySettings>(getDownloadGatewaySettings);
   const [secondsLeft, setSecondsLeft] = useState(settings.countdownSeconds);
@@ -391,8 +392,9 @@ export const DownloadGatewayModal: React.FC<DownloadGatewayModalProps> = ({
                   {hasValidExternalUrl ? (
                     <a
                       href={effectiveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={isInternalDownload ? undefined : "_blank"}
+                      rel={isInternalDownload ? undefined : "noopener noreferrer"}
+                      download={isInternalDownload ? true : undefined}
                       onClick={() => {
                         if (onDirectDownload) {
                           onDirectDownload();
@@ -403,11 +405,13 @@ export const DownloadGatewayModal: React.FC<DownloadGatewayModalProps> = ({
                     >
                       <Download className="w-5 h-5" />
                       <span>
-                        {isGoogleDrive
+                        {isInternalDownload
+                          ? "تحميل الملف داخلياً الآن"
+                          : isGoogleDrive
                           ? "الانتقال إلى رابط Google Drive الآن"
                           : "تحميل الملف الآن (انقر هنا)"}
                       </span>
-                      <ExternalLink className="w-4 h-4 opacity-80" />
+                      {!isInternalDownload && <ExternalLink className="w-4 h-4 opacity-80" />}
                     </a>
                   ) : (
                     <button
