@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 30
+    }
+  },
   "redirects": [
     {
       "source": "/:year(\\d{4})/:month(\\d{2})/:post.html",

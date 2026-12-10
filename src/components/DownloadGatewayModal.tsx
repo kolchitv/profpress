@@ -201,7 +201,13 @@ export const DownloadGatewayModal: React.FC<DownloadGatewayModalProps> = ({
 
   const handleCopyLink = () => {
     if (!hasValidExternalUrl) return;
-    navigator.clipboard?.writeText(effectiveUrl);
+    let copyTarget = effectiveUrl;
+    try {
+      copyTarget = new URL(effectiveUrl, window.location.origin).href;
+    } catch {
+      copyTarget = effectiveUrl;
+    }
+    navigator.clipboard?.writeText(copyTarget);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };

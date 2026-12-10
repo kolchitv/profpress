@@ -95,6 +95,53 @@ async function startServer() {
     }
   });
 
+  const fetchAllowlistedDoc = async (
+    initialUrl: string,
+    allowedHosts: Set<string>,
+    acceptHeader: string,
+    signal: AbortSignal
+  ): Promise<{ response: Response; finalUrl: string }> => {
+    let currentUrl = initialUrl;
+    for (let hop = 0; hop < 4; hop++) {
+      const parsed = new URL(currentUrl);
+      if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname.toLowerCase())) {
+        throw new Error("Blocked upstream host");
+      }
+      const response = await fetch(currentUrl, {
+        redirect: "manual",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ProfPress-Internal/1.0",
+          Accept: acceptHeader,
+        },
+        signal,
+      });
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+        if (!location) {
+          return { response, finalUrl: currentUrl };
+        }
+        currentUrl = new URL(location, currentUrl).toString();
+        continue;
+      }
+      return { response, finalUrl: currentUrl };
+    }
+    throw new Error("Too many upstream redirects");
+  };
+
+  const EXAM_ALLOWED_HOSTS = new Set(["babobi.ma", "www.babobi.ma", "files.babobi.ma"]);
+  const MIDDLE_LESSON_ALLOWED_HOSTS = new Set([
+    "files.arabicprof.com",
+    "arabicprof.com",
+    "www.arabicprof.com",
+  ]);
+  const BLOCKED_DOC_MIMES = new Set([
+    "text/html",
+    "application/xhtml+xml",
+    "image/svg+xml",
+    "text/javascript",
+    "application/javascript",
+  ]);
+
   // Internal exam file proxy for direct download & in-app PDF preview (no external redirect)
   app.get("/api/exam-file/:fileId", async (req, res) => {
     const fileId = String(req.params.fileId || "").trim();
@@ -105,18 +152,14 @@ async function startServer() {
     const isPreview = req.query.preview === "1" || req.query.preview === "true";
     const requestedName = String(req.query.name || "").trim();
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
-      const upstream = await fetch(
+      const { response: upstream, finalUrl } = await fetchAllowlistedDoc(
         `https://babobi.ma/prof/public/library/dl/${encodeURIComponent(fileId)}`,
-        {
-          headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ProfPress-Internal/1.0",
-            Accept: "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*",
-          },
-          signal: controller.signal,
-        }
+        EXAM_ALLOWED_HOSTS,
+        "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,*/*",
+        controller.signal
       );
       clearTimeout(timer);
 
@@ -124,18 +167,30 @@ async function startServer() {
         return res.status(upstream.status).json({ error: "تعذر جلب الملف المطلوب حالياً" });
       }
 
-      const contentType = upstream.headers.get("content-type") || "application/pdf";
+      const rawMime = (upstream.headers.get("content-type") || "application/pdf")
+        .split(";")[0]
+        .trim()
+        .toLowerCase();
+      if (BLOCKED_DOC_MIMES.has(rawMime)) {
+        return res.status(502).json({ error: "نوع الملف المسترجع غير مدعوم حالياً" });
+      }
+
+      const lowerPath = new URL(finalUrl).pathname.toLowerCase();
       let ext = ".pdf";
-      if (contentType.includes("wordprocessingml")) {
+      let contentType = "application/pdf";
+      if (rawMime.includes("wordprocessingml") || lowerPath.endsWith(".docx")) {
         ext = ".docx";
-      } else if (contentType.includes("msword")) {
+        contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      } else if (rawMime.includes("msword") || lowerPath.endsWith(".doc")) {
         ext = ".doc";
-      } else if (contentType.includes("zip")) {
+        contentType = "application/msword";
+      } else if (rawMime.includes("zip") || lowerPath.endsWith(".zip")) {
         ext = ".zip";
+        contentType = "application/zip";
       }
 
       const safeBaseName = (requestedName || `profpress-exam-${fileId}`)
-        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, "-")
+        .replace(/[<>:"/\\|?*\x00-\x1F\x7F]+/g, "-")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 120);
@@ -146,15 +201,17 @@ async function startServer() {
 
       const buffer = Buffer.from(await upstream.arrayBuffer());
 
+      res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Content-Type", contentType);
       res.setHeader("Content-Length", String(buffer.length));
-      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
       res.setHeader(
         "Content-Disposition",
         `${isPreview ? "inline" : "attachment"}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(finalFileName)}`
       );
       return res.send(buffer);
     } catch (err) {
+      clearTimeout(timer);
       console.error("Exam file internal proxy error:", err);
       return res.status(502).json({ error: "تعذر تحميل الملف حالياً، يرجى إعادة المحاولة." });
     }
@@ -163,25 +220,25 @@ async function startServer() {
   // Internal Middle School Arabic lesson file proxy (PDF / Word / PPTX direct download & inline preview)
   app.get("/api/middle-lesson-file/:fileName", async (req, res) => {
     const fileName = String(req.params.fileName || "").trim();
-    if (!/^[a-zA-Z0-9._-]+\.(pdf|docx?|pptx?)$/i.test(fileName) || fileName.includes("..")) {
+    if (
+      fileName.length > 160 ||
+      !/^[a-zA-Z0-9._-]+\.(pdf|docx?|pptx?)$/i.test(fileName) ||
+      fileName.includes("..")
+    ) {
       return res.status(400).json({ error: "اسم الملف غير صالح" });
     }
 
     const isPreview = req.query.preview === "1" || req.query.preview === "true";
     const requestedName = String(req.query.name || "").trim();
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
-      const upstream = await fetch(
+      const { response: upstream } = await fetchAllowlistedDoc(
         `https://files.arabicprof.com/${encodeURIComponent(fileName)}`,
-        {
-          headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ProfPress-Internal/1.0",
-            Accept: "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,*/*",
-          },
-          signal: controller.signal,
-        }
+        MIDDLE_LESSON_ALLOWED_HOSTS,
+        "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,*/*",
+        controller.signal
       );
       clearTimeout(timer);
 
@@ -189,8 +246,16 @@ async function startServer() {
         return res.status(upstream.status).json({ error: "تعذر جلب ملف الدرس المطلوب حالياً" });
       }
 
+      const rawMime = (upstream.headers.get("content-type") || "")
+        .split(";")[0]
+        .trim()
+        .toLowerCase();
+      if (BLOCKED_DOC_MIMES.has(rawMime)) {
+        return res.status(502).json({ error: "نوع الملف المسترجع غير مدعوم حالياً" });
+      }
+
       const ext = path.extname(fileName).toLowerCase() || ".pdf";
-      const fallbackMime =
+      const contentType =
         ext === ".pdf"
           ? "application/pdf"
           : ext === ".docx"
@@ -199,11 +264,12 @@ async function startServer() {
           ? "application/msword"
           : ext === ".pptx"
           ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          : ext === ".ppt"
+          ? "application/vnd.ms-powerpoint"
           : "application/octet-stream";
-      const contentType = upstream.headers.get("content-type") || fallbackMime;
 
       const safeBaseName = (requestedName || `profpress-middle-lesson`)
-        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, "-")
+        .replace(/[<>:"/\\|?*\x00-\x1F\x7F]+/g, "-")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 120);
@@ -214,15 +280,17 @@ async function startServer() {
 
       const buffer = Buffer.from(await upstream.arrayBuffer());
 
+      res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Content-Type", contentType);
       res.setHeader("Content-Length", String(buffer.length));
-      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
       res.setHeader(
         "Content-Disposition",
         `${isPreview ? "inline" : "attachment"}; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(finalFileName)}`
       );
       return res.send(buffer);
     } catch (err) {
+      clearTimeout(timer);
       console.error("Middle lesson file internal proxy error:", err);
       return res.status(502).json({ error: "تعذر تحميل ملف الدرس حالياً، يرجى إعادة المحاولة." });
     }

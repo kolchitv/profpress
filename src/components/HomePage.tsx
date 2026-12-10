@@ -1081,58 +1081,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* ========================================================================= */}
-      {/* 0. INTEGRATION BANNER: الربط المباشر والدمج الكامل مع مدونة بروف بريس */}
-      {/* ========================================================================= */}
-      <section className="no-print bg-gradient-to-r from-blue-950 via-indigo-950 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-xs border border-blue-800/80">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <span className="bg-amber-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-                <ExternalLink className="w-3 h-3" />
-                <span>الدمج الرسمي • Profpress</span>
-              </span>
-              <span className="text-blue-300 text-xs font-semibold">بوابة الدمج الموحدة للأستاذ المغربي</span>
-            </div>
-            <h1 className="text-base sm:text-lg font-black font-cairo text-white">
-              منظومة إعداد وطباعة الوثائق مع موارد ومقالات موقع بروف بريس
-            </h1>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              تم ربط كافة أقسام وتصنيفات موقع <strong className="text-amber-300">Profpress</strong> لتتيح لك تصفح المستجدات الوزارية، بنك الجذاذات، وفروض المراقبة، بالتزامن مع إمكانية تحرير وتوليد وطباعة الوثائق الرسمية وسجلات الريادة بصيغة A4.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigateToTab("contact")}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition shadow-xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <PhoneCall className="w-4 h-4" />
-              <span>صفحة الاتصال والملاحظات</span>
-            </button>
-            <a
-              href={PROFPRESS_LINKS.lessonPlans}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-blue-300" />
-              <span>بنك الجذاذات</span>
-            </a>
-            <a
-              href={PROFPRESS_LINKS.exams}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1"
-            >
-              <Table className="w-3.5 h-3.5 text-emerald-300" />
-              <span>فروض وامتحانات</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
       {/* 1. TOP PORTAL CATEGORIES (المستويات الدراسية، مستجدات، مقالات، الوثائق التربوية...) */}
       {/* ========================================================================= */}
       <section className="no-print space-y-3">
