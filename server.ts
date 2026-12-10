@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
@@ -36,12 +37,14 @@ async function startServer() {
   // Direct route for robots.txt
   app.get("/robots.txt", (_req, res) => {
     res.type("text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
     res.sendFile(path.join(process.cwd(), "public", "robots.txt"));
   });
 
   // Direct route for sitemap.xml
   app.get("/sitemap.xml", (_req, res) => {
     res.type("application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
     res.sendFile(path.join(process.cwd(), "public", "sitemap.xml"));
   });
 
@@ -334,9 +337,123 @@ export class ErrorOverlay extends HTMLElement {}
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    app.get("*", (_req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+    const distIndexPath = path.join(distPath, "index.html");
+    const ssrTabMeta: Record<string, { title: string; description: string }> = {
+      primaire: {
+        title: "التعليم الابتدائي 1AEP–6AEP – فروض ودروس الريادة | بروف بريس",
+        description: "تصفح وحمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord، دروس التعليم الصريح، وخطاطات الدعم لجميع مستويات الابتدائي.",
+      },
+      primary_1: {
+        title: "فروض ودروس المستوى الأول ابتدائي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس وجذاذات المستوى الأول ابتدائي 1AEP على منصة بروف بريس.",
+      },
+      primary_2: {
+        title: "فروض ودروس المستوى الثاني ابتدائي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس وجذاذات المستوى الثاني ابتدائي 2AEP على منصة بروف بريس.",
+      },
+      primary_3: {
+        title: "فروض ودروس المستوى الثالث ابتدائي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس وجذاذات المستوى الثالث ابتدائي 3AEP على منصة بروف بريس.",
+      },
+      primary_4: {
+        title: "فروض ودروس المستوى الرابع ابتدائي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس وجذاذات المستوى الرابع ابتدائي 4AEP على منصة بروف بريس.",
+      },
+      primary_5: {
+        title: "فروض ودروس المستوى الخامس ابتدائي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس وجذاذات المستوى الخامس ابتدائي 5AEP على منصة بروف بريس.",
+      },
+      primary_6: {
+        title: "فروض ودروس المستوى السادس ابتدائي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة والامتحانات الإقليمية ودروس التعليم الصريح للمستوى السادس ابتدائي 6AEP.",
+      },
+      middle_1: {
+        title: "فروض ودروس الأولى إعدادي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس الأولى ثانوي إعدادي لجميع المواد وخيار فرنسية.",
+      },
+      middle_2: {
+        title: "فروض ودروس الثانية إعدادي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس الثانية ثانوي إعدادي لجميع المواد وخيار فرنسية.",
+      },
+      middle_3: {
+        title: "فروض وامتحانات الثالثة إعدادي 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة والامتحانات المحلية والجهوية للثالثة ثانوي إعدادي 3AC على بروف بريس.",
+      },
+      high_common: {
+        title: "فروض ودروس الجذع المشترك 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة PDF وWord ودروس الجذع المشترك علمي وأدبي على منصة بروف بريس.",
+      },
+      high_1bac: {
+        title: "فروض وامتحانات الأولى باكالوريا 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة والامتحانات الجهوية للأولى باكالوريا 1BAC على منصة بروف بريس.",
+      },
+      high_2bac: {
+        title: "فروض وامتحانات الثانية باكالوريا 2026/2027 PDF | بروف بريس",
+        description: "حمّل مجاناً فروض المراقبة المستمرة المصححة والامتحانات الوطنية للثانية باكالوريا 2BAC على منصة بروف بريس.",
+      },
+      explicit_teaching: {
+        title: "دروس التعليم الصريح لمؤسسات الريادة (1–6) | بروف بريس",
+        description: "حمّل جميع عروض وبطاقات ومجزوءات التعليم الصريح لمؤسسات الريادة في العربية والفرنسية والرياضيات للمستويات 1 إلى 6.",
+      },
+      classroom_screen: {
+        title: "شاشة العرض التفاعلية الحماسية للدروس | أدوات الأستاذ",
+        description: "اعرض دروس PowerPoint وGoogle Slides في الفصل بجانب لوحة المتسابقين، القرعة العشوائية بالصوت، مؤقت الأنشطة ومنصة التتويج.",
+      },
+      eduraeda_generator: {
+        title: "مولد الجذاذات والخطاطات الذكي (EduRaeda) | بروف بريس",
+        description: "أداة مدمجة داخل بروف بريس لتحويل الدروس والوثائق التعليمية إلى جذاذات تربوية وخطاطات ذهنية احترافية جاهزة للطباعة.",
+      },
+    };
+
+    const escapeHtmlAttr = (val: string) =>
+      val.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    app.use(express.static(distPath, { index: false }));
+    app.get("*", (req, res) => {
+      const tab = typeof req.query.tab === "string" ? req.query.tab.trim() : "";
+      const meta = ssrTabMeta[tab];
+      if (!meta || !fs.existsSync(distIndexPath)) {
+        return res.sendFile(distIndexPath);
+      }
+
+      const canonical = `https://www.profpress.net/?tab=${encodeURIComponent(tab)}`;
+      const safeTitle = escapeHtmlAttr(meta.title);
+      const safeDesc = escapeHtmlAttr(meta.description);
+
+      let html = fs.readFileSync(distIndexPath, "utf-8");
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
+        .replace(
+          /<meta\s+name="description"[^>]*>/,
+          `<meta name="description" content="${safeDesc}" />`
+        )
+        .replace(
+          /<link\s+rel="canonical"[^>]*>/,
+          `<link rel="canonical" href="${canonical}" />`
+        )
+        .replace(
+          /<meta\s+property="og:url"[^>]*>/,
+          `<meta property="og:url" content="${canonical}" />`
+        )
+        .replace(
+          /<meta\s+property="og:title"[^>]*>/,
+          `<meta property="og:title" content="${safeTitle}" />`
+        )
+        .replace(
+          /<meta\s+property="og:description"[^>]*>/,
+          `<meta property="og:description" content="${safeDesc}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:title"[^>]*>/,
+          `<meta name="twitter:title" content="${safeTitle}" />`
+        )
+        .replace(
+          /<meta\s+name="twitter:description"[^>]*>/,
+          `<meta name="twitter:description" content="${safeDesc}" />`
+        );
+
+      res.type("text/html; charset=utf-8");
+      return res.send(html);
     });
   }
 

@@ -1,5 +1,6 @@
 import { TabKey, GradeLevelId } from "../types";
 import { EDUCATIONAL_LEVELS_DATA } from "../data/educationalLevelsData";
+import { getLevelExamsStats } from "../data/levelExamsBankData";
 
 interface TabSeoConfig {
   title: string;
@@ -8,28 +9,42 @@ interface TabSeoConfig {
 }
 
 const DEFAULT_SEO: TabSeoConfig = {
-  title: "بروف بريس – وثائق الأستاذ ودروس الأول ابتدائي 2026",
+  title: "بروف بريس Profpress – فروض ودروس ووثائق الأستاذ 2026/2027",
   description:
-    "تصفح وحمّل مجاناً جذاذات ودروس وفروض المستوى الأول ابتدائي 1AEP، وثائق الأستاذ ومسار، ومباريات التعليم عبر منصة بروف بريس.",
+    "حمّل مجاناً فروض المراقبة المستمرة المصححة، دروس التعليم الصريح وطارل، وثائق الأستاذ، الشاشة التفاعلية ومباريات التعليم لجميع المستويات على بروف بريس.",
   keywords:
-    "بروف بريس, Profpress, المستوى الأول ابتدائي, 1AEP, جذاذات المستوى الأول, فروض المرحلة الأولى, التعليم الصريح, طارل, وثائق الأستاذ, مسار",
+    "بروف بريس, Profpress, فروض المراقبة المستمرة, فروض الابتدائي, فروض الإعدادي, فروض الباكالوريا, التعليم الصريح, مدارس الريادة, طارل TaRL, وثائق الأستاذ, مسار, مباريات التعليم",
 };
 
 const TAB_SEO_OVERRIDES: Partial<Record<TabKey, TabSeoConfig>> = {
   home: DEFAULT_SEO,
-  primary_1: {
-    title: "المستوى الأول ابتدائي 1AEP – دروس وجذاذات وفروض | بروف بريس",
+  primaire: {
+    title: "التعليم الابتدائي 1AEP–6AEP – فروض ودروس الريادة | بروف بريس",
     description:
-      "اكتشف وحمّل مجاناً جميع دروس المستوى الأول ابتدائي: الحروف العربية، الفرنسية 1AEP، الرياضيات 0-99، النشاط العلمي، التربية الإسلامية والفروض المصححة.",
+      "تصفح وحمّل مجاناً أزيد من 1350 نموذج فرض مصحح PDF وWord، دروس التعليم الصريح، وخطاطات الدعم لجميع مستويات الابتدائي من الأول إلى السادس.",
     keywords:
-      "المستوى الأول ابتدائي, 1AEP, جذاذات الأول ابتدائي, دروس اللغة العربية أولى ابتدائي, الحروف الهجائية, الفرنسية أولى ابتدائي, الرياضيات المستوى الأول, النشاط العلمي أولى ابتدائي, التربية الإسلامية المستوى الأول, فروض المرحلة 1 2 3 4, التعليم الصريح, طارل, بروف بريس",
+      "التعليم الابتدائي المغرب, فروض المرحلة 1 2 3 4, دروس الابتدائي, مدارس الريادة, التعليم الصريح, 1AEP, 2AEP, 3AEP, 4AEP, 5AEP, 6AEP, بروف بريس",
   },
   explicit_teaching: {
-    title: "دروس التعليم الصريح لمؤسسات الريادة 2026 | بروف بريس",
+    title: "دروس التعليم الصريح لمؤسسات الريادة (1–6) | بروف بريس",
     description:
-      "استكشف وحمّل بطاقات ومجزوءات التعليم الصريح لمؤسسات الريادة في العربية والفرنسية والرياضيات مع الخطاطات والشروحات الجاهزة.",
+      "حمّل جميع عروض وبطاقات ومجزوءات التعليم الصريح لمؤسسات الريادة في العربية والفرنسية والرياضيات والنشاط العلمي للمستويات 1 إلى 6.",
     keywords:
       "التعليم الصريح, مؤسسات الريادة, دروس الريادة, طارل, التعليم الابتدائي المغرب, بروف بريس",
+  },
+  intensive_support: {
+    title: "حصص الدعم المكثف TaRL (المستويات 1 إلى 6) | بروف بريس",
+    description:
+      "حقيبة حصص الدعم المكثف طارل لمؤسسات الريادة (24 حصة لكل مادة): عروض PPTX، جذاذات، كراسات المتعلم، ومصفوفات المحتويات للتحميل المباشر.",
+    keywords:
+      "الدعم المكثف, طارل TaRL, حصص الدعم, مدارس الريادة, عروض PPTX, بروف بريس",
+  },
+  pedagogical_docs: {
+    title: "مركز الوثائق التربوية وأدوات الأستاذ 2026/2027 | بروف بريس",
+    description:
+      "جميع وثائق الأستاذ الجاهزة للتعديل والطباعة A4: الملف التراكمي، استعمال الزمن، المذكرة اليومية، سجل الحضور، شبكات مسار، والشاشة التفاعلية.",
+    keywords:
+      "وثائق الأستاذ, الملف التراكمي, المذكرة اليومية, استعمال الزمن, سجل الحضور والغياب, شبكات مسار, بروف بريس",
   },
   competitions: {
     title: "مباريات التعليم 2026/2027 – التوصيفات والنماذج | بروف بريس",
@@ -37,6 +52,13 @@ const TAB_SEO_OVERRIDES: Partial<Record<TabKey, TabSeoConfig>> = {
       "حضّر لمباريات ولوج المراكز الجهوية CRMEF وأطر التدريس بالمغرب: التوصيفات الرسمية، مواضيع الامتحانات المصححة، والدروس البيداغوجية.",
     keywords:
       "مباراة التعليم, CRMEF, توصيفات مباراة التعليم 2026, نماذج امتحانات التعليم, علوم التربية, الديداكتيك",
+  },
+  professional_exams: {
+    title: "الامتحانات المهنية لوزارة التربية الوطنية | بروف بريس",
+    description:
+      "مواضيع الامتحانات المهنية السابقة مع عناصر الإجابة، ملخصات علوم التربية والديداكتيك، والمستجدات التربوية للتحضير للدرجة الأولى.",
+    keywords:
+      "الامتحان المهني, الامتحانات المهنية للتعليم, ديداكتيك المواد, علوم التربية, الدرجة الأولى, بروف بريس",
   },
   movements_schools: {
     title: "الحركات الانتقالية ودليل المؤسسات بالمغرب | بروف بريس",
@@ -46,11 +68,11 @@ const TAB_SEO_OVERRIDES: Partial<Record<TabKey, TabSeoConfig>> = {
       "الحركة الانتقالية, دليل المؤسسات التعليمية المغرب, GRESA, الأكاديميات الجهوية, بروف بريس",
   },
   mindmaps: {
-    title: "الخطاطات الذهنية التربوية وعلوم التربية | بروف بريس",
+    title: "الخطاطات الذهنية التربوية وخطاطات التعليم الصريح | بروف بريس",
     description:
-      "تصفح وحمّل الخطاطات الذهنية لعلوم التربية، المقاربات البيداغوجية، مستجدات المنهاج، وطارل الفرنسية بجودة عالية.",
+      "تصفح وحمّل خطاطات الأسابيع 1 و2 و3 للتعليم الصريح، خطاطات الدعم المكثف (432 حصة PPTX)، وخطاطات علوم التربية وطارل الفرنسية.",
     keywords:
-      "الخطاطات الذهنية, علوم التربية, المقاربة بالكفايات, البيداغوجيات, طارل الفرنسية",
+      "الخطاطات الذهنية, خطاطات التعليم الصريح, علوم التربية, المقاربة بالكفايات, طارل الفرنسية, بروف بريس",
   },
   eduraeda_generator: {
     title: "مولد الجذاذات والخطاطات الذكي (EduRaeda) | بروف بريس",
@@ -60,9 +82,9 @@ const TAB_SEO_OVERRIDES: Partial<Record<TabKey, TabSeoConfig>> = {
       "مولد الجذاذات, مولد الخطاطات الذهنية, EduRaeda, جذاذات تربوية, خطاطات بصرية, التعليم الصريح, بروف بريس",
   },
   classroom_screen: {
-    title: "شاشة العرض التفاعلية الحماسية للدروس | أدوات الأستاذ - بروف بريس",
+    title: "شاشة العرض التفاعلية الحماسية للدروس | أدوات الأستاذ",
     description:
-      "شاشة عرض صفية تفاعلية حماسية لعرض دروس PowerPoint وGoogle Slides ومكتبة بروف بريس بجانب لوحة المتسابقين، القرعة العشوائية، المؤقت، المؤثرات الصوتية ومنصة التتويج.",
+      "اعرض دروس PowerPoint وGoogle Slides في الفصل بجانب لوحة المتسابقين، القرعة العشوائية بالصوت، مؤقت الأنشطة ومنصة تتويج أحسن تلميذ.",
     keywords:
       "شاشة تفاعلية للدروس, أدوات الأستاذ, قرعة عشوائية للتلاميذ, لوحة المتسابقين, عرض الدروس في الفصل, مدارس الريادة, بروف بريس",
   },
@@ -72,6 +94,55 @@ const TAB_SEO_OVERRIDES: Partial<Record<TabKey, TabSeoConfig>> = {
       "صمّم وحمّل مجاناً واجهات احترافية للملف التراكمي، دفتر النصوص، الجذاذات، والمراقبة المستمرة بالعربية والفرنسية بصيغة PDF وPNG جاهزة للطباعة A4.",
     keywords:
       "منشئ واجهات الملفات, غلاف الملف التراكمي, page de garde dossier cumulatif, واجهات ملفات الأستاذ, مدارس الريادة, طباعة A4",
+  },
+  attendance_register: {
+    title: "سجل الحضور والغياب التفاعلي (نظام 4 أيام) | بروف بريس",
+    description:
+      "أداة رقمية لتتبع حضور وغياب التلاميذ وفق نظام 4 أيام في الأسبوع مع إحصائيات تلقائية ومبيان التوزيع وطباعة مباشرة A4.",
+    keywords:
+      "سجل الحضور والغياب, نظام 4 أيام, وثائق الأستاذ, مدارس الريادة, طباعة A4, بروف بريس",
+  },
+  daily_log: {
+    title: "المذكرة اليومية للدعم المكثف والريادة | بروف بريس",
+    description:
+      "نموذج رسمي قابل للتعديل والطباعة للمذكرة اليومية لأنشطة الدعم المكثف ومؤسسات الريادة بصيغة A4.",
+    keywords:
+      "المذكرة اليومية, الدعم المكثف, طارل, مدارس الريادة, وثائق الأستاذ, بروف بريس",
+  },
+  timetable: {
+    title: "نماذج استعمال الزمن TaRL ومؤسسات الريادة | بروف بريس",
+    description:
+      "7 نماذج رسمية لاستعمال الزمن لفترة الدعم المكثف والتعليم الصريح قابلة للتعديل والتصدير بصيغة Word وPDF.",
+    keywords:
+      "استعمال الزمن, جدول الحصص, طارل, الدعم المكثف, مدارس الريادة, بروف بريس",
+  },
+  holidays: {
+    title: "لائحة العطل المدرسية الرسمية 2026/2027 بالمغرب | بروف بريس",
+    description:
+      "اللائحة الرسمية الكاملة للعطل المدرسية والأعياد الدينية والوطنية بالموسم الدراسي 2026/2027 جاهزة للطباعة A4.",
+    keywords:
+      "لائحة العطل المدرسية 2026 2027, العطل المدرسية المغرب, وزارة التربية الوطنية, بروف بريس",
+  },
+  news: {
+    title: "مستجدات وأخبار التعليم بالمغرب 2026/2027 | بروف بريس",
+    description:
+      "تابع آخر المذكرات الوزارية، مستجدات مؤسسات الريادة، الحركة الانتقالية، والامتحانات الإشهادية بالمغرب.",
+    keywords:
+      "أخبار التعليم المغرب, المذكرات الوزارية, وزارة التربية الوطنية, مستجدات التعليم, بروف بريس",
+  },
+  articles: {
+    title: "مقالات بيداغوجية وعلوم التربية والديداكتيك | بروف بريس",
+    description:
+      "مقالات تحليلية ودراسات بيداغوجية حول التعليم الصريح، مقاربة طارل، التدبير الصفي، والتقويم التربوي.",
+    keywords:
+      "مقالات تربوية, علوم التربية, الديداكتيك, التعليم الصريح, بيداغوجيا, بروف بريس",
+  },
+  orientation: {
+    title: "بوابة التوجيه المدرسي والجامعي بالمغرب | بروف بريس",
+    description:
+      "دليل المدارس العليا والمعاهد، شروط الولوج، عتبات الانتقاء، ومباريات ما بعد الباكالوريا بالمغرب.",
+    keywords:
+      "التوجيه المدرسي, مباريات ما بعد الباكالوريا, المدارس العليا المغرب, التوجيه الجامعي, بروف بريس",
   },
 };
 
@@ -127,7 +198,9 @@ function injectDynamicJsonLd(tab: TabKey, canonicalUrl: string, seo: TabSeoConfi
 
   const isGradeLevel = tab in EDUCATIONAL_LEVELS_DATA;
   if (isGradeLevel) {
-    const levelInfo = EDUCATIONAL_LEVELS_DATA[tab as GradeLevelId];
+    const gradeId = tab as GradeLevelId;
+    const levelInfo = EDUCATIONAL_LEVELS_DATA[gradeId];
+    const examsStats = getLevelExamsStats(gradeId);
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -154,9 +227,9 @@ function injectDynamicJsonLd(tab: TabKey, canonicalUrl: string, seo: TabSeoConfi
 
     graph.push({
       "@type": "Course",
-      name: `${levelInfo.title} – دروس وجذاذات وفروض ${levelInfo.academicYear}`,
+      name: `${levelInfo.title} – دروس وجذاذات و${examsStats.modelsCount} فرض مصحح ${levelInfo.academicYear}`,
       description: seo.description,
-      inLanguage: "ar",
+      inLanguage: "ar-MA",
       educationalLevel: levelInfo.title,
       provider: {
         "@type": "EducationalOrganization",
@@ -197,17 +270,26 @@ export function updateSeoForTab(tab: TabKey): void {
 
   let seo = TAB_SEO_OVERRIDES[tab];
   if (!seo && tab in EDUCATIONAL_LEVELS_DATA) {
-    const lvl = EDUCATIONAL_LEVELS_DATA[tab as GradeLevelId];
+    const gradeId = tab as GradeLevelId;
+    const lvl = EDUCATIONAL_LEVELS_DATA[gradeId];
+    const examsStats = getLevelExamsStats(gradeId);
+    const examsSnippet =
+      examsStats.modelsCount > 0
+        ? `و${examsStats.modelsCount} فرض مصحح PDF وWord`
+        : "وفروض المراقبة المستمرة";
+
     seo = {
-      title: `${lvl.title} – دروس وجذاذات وفروض ${lvl.academicYear} | بروف بريس`,
-      description: `تصفح وحمّل دروس وجذاذات وفروض ${lvl.title} في ${lvl.subjects.slice(0, 4).join("، ")} للموسم ${lvl.academicYear} على منصة بروف بريس.`,
+      title: `فروض ودروس ${lvl.title} ${lvl.academicYear} PDF | بروف بريس`,
+      description: `حمّل مجاناً دروس وجذاذات ${examsSnippet} لـ ${lvl.title} في ${lvl.subjects.slice(0, 4).join("، ")} للموسم ${lvl.academicYear} على بروف بريس.`,
       keywords: [
         lvl.title,
         lvl.shortTitle,
+        `فروض ${lvl.title}`,
+        `فروض ${lvl.shortTitle} مع التصحيح`,
         ...lvl.subjects,
         "دروس",
         "جذاذات",
-        "فروض المراقبة المستمرة",
+        "فروض المراقبة المستمرة PDF Word",
         "بروف بريس",
       ].join(", "),
     };
@@ -224,9 +306,12 @@ export function updateSeoForTab(tab: TabKey): void {
   document.title = seo.title;
   upsertMetaTag('meta[name="description"]', "name", "description", seo.description);
   upsertMetaTag('meta[name="keywords"]', "name", "keywords", seo.keywords);
+  upsertMetaTag('meta[property="og:type"]', "property", "og:type", "website");
+  upsertMetaTag('meta[property="og:site_name"]', "property", "og:site_name", "بروف بريس Profpress");
   upsertMetaTag('meta[property="og:title"]', "property", "og:title", seo.title);
   upsertMetaTag('meta[property="og:description"]', "property", "og:description", seo.description);
   upsertMetaTag('meta[property="og:url"]', "property", "og:url", canonicalUrl);
+  upsertMetaTag('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
   upsertMetaTag('meta[name="twitter:title"]', "name", "twitter:title", seo.title);
   upsertMetaTag('meta[name="twitter:description"]', "name", "twitter:description", seo.description);
   upsertCanonical(canonicalUrl);
